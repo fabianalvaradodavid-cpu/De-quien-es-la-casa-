@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edificaciones en 3D · ¿De quién es la casa?</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  :root { --tinta:#1d2a33; --suave:#5b6b75; --linea:#d9e1e5; --fondo:#ffffff; --acento:#a3402b; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--tinta); }
+  #mapa { position:absolute; inset:0; }
+  .panel { position:absolute; top:12px; left:12px; width:300px; max-height:calc(100% - 24px); overflow:auto;
+           background:var(--fondo); border:1px solid var(--linea); border-radius:10px; padding:14px 14px 10px;
+           box-shadow:0 4px 18px rgba(0,0,0,.08); font-size:14px; }
+  h1 { font-size:16px; margin:0 0 2px; }
+  .sub { color:var(--suave); font-size:12px; margin:0 0 12px; }
+  label { display:block; font-size:12px; color:var(--suave); margin:10px 0 4px; }
+  select, input { width:100%; font:inherit; padding:7px 8px; border:1px solid var(--linea); border-radius:7px; background:#fff; }
+  .fila { display:flex; gap:6px; } .fila input { flex:1; } .fila button { flex:none; }
+  button { font:inherit; padding:7px 10px; border:1px solid var(--linea); border-radius:7px; background:#f6f8f9; cursor:pointer; }
+  button:hover { background:#eef2f4; }
+  #leyenda { margin-top:12px; font-size:12px; }
+  #leyenda div { display:flex; align-items:center; gap:7px; margin:3px 0; }
+  #leyenda i { width:14px; height:14px; border-radius:3px; flex:none; border:1px solid rgba(0,0,0,.1); }
+  #estado { font-size:12px; color:var(--suave); margin-top:8px; min-height:16px; }
+  .nota { font-size:11px; color:var(--suave); margin-top:12px; line-height:1.4; border-top:1px solid var(--linea); padding-top:8px; }
+  .ficha { position:absolute; top:12px; right:12px; width:290px; background:#fff; border:1px solid var(--linea);
+           border-radius:10px; padding:12px 14px; box-shadow:0 4px 18px rgba(0,0,0,.08); font-size:13px; display:none; }
+  .ficha h2 { font-size:15px; margin:0 0 8px; } .ficha dl { display:grid; grid-template-columns:auto 1fr; gap:3px 10px; margin:0; }
+  .ficha dt { color:var(--suave); } .ficha dd { margin:0; text-align:right; }
+  .ficha .cerrar { position:absolute; top:6px; right:8px; border:0; background:none; font-size:18px; color:var(--suave); }
+  .ficha .acciones { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  @media (max-width: 640px) { .panel { width:calc(100% - 24px); max-height:45%; } .ficha { top:auto; bottom:12px; left:12px; right:12px; width:auto; } }
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+<div class="panel">
+  <h1>Edificaciones en 3D</h1>
+  <p class="sub">Volúmenes estimados con el catastro del SII</p>
+  <label for="comuna">Comuna</label>
+  <select id="comuna"></select>
+  <label for="buscar">Buscar rol (manzana-predio)</label>
+  <div class="fila"><input id="buscar" placeholder="ej. 4801-90006"><button id="ir">Ir</button></div>
+  <label for="modo">Colorear por</label>
+  <select id="modo">
+    <option value="pisos">Número de pisos</option>
+    <option value="ano">Año de construcción</option>
+    <option value="destino">Destino</option>
+    <option value="material">Material</option>
+    <option value="fuente">Origen de la forma</option>
+  </select>
+  <div id="leyenda"></div>
+  <div id="estado"></div>
+  <p class="nota">Altura aproximada: 2,7 m por piso, con el número de pisos del catastro del SII (2.º semestre 2026).
+  La forma de cada edificio viene de Overture Maps (OpenStreetMap, Google Open Buildings y Microsoft); donde no hay
+  contorno, se dibuja un volumen estimado dentro del lote con la superficie construida. No es un levantamiento:
+  sirve para conocer el parque edificado, no para medir.</p>
+</div>
+<div class="ficha" id="ficha"><button class="cerrar" id="cerrar" aria-label="Cerrar">×</button><div id="fichaContenido"></div></div>
+
+<script>
+const BASE = '../edificios3d/';
+const ALTO_PISO = 2.7;
+const DES = {A:'Agrícola',B:'Agroindustrial',C:'Comercio',D:'Deporte y recreación',E:'Educación y cultura',F:'Forestal',G:'Hotel, motel',H:'Habitacional',I:'Industria',L:'Bodega y almacenaje',M:'Minería',O:'Oficina',P:'Administración pública',Q:'Culto',S:'Salud',T:'Transporte y telecomunicaciones',V:'Otros',W:'Sitio eriazo',Y:'Gallineros y otros',Z:'Estacionamiento'};
+const MAT = {A:'Acero',B:'Hormigón armado',C:'Albañilería',E:'Madera',F:'Adobe',G:'Perfiles metálicos',K:'Prefabricado',L:'Madera laminada',GA:'Galpón de acero',GB:'Galpón de hormigón',GC:'Galpón de albañilería',GE:'Galpón de madera',GL:'Galpón de madera laminada',GF:'Galpón de adobe',OA:'Obra civil de acero',OB:'Obra civil de hormigón',OE:'Obra civil de madera',M:'Marquesina',P:'Pavimento',W:'Piscina',TA:'Techumbre de acero',TE:'Techumbre de madera',TL:'Techumbre de madera laminada'};
+
+const ESQUEMAS = {
+  pisos: { titulo:'Pisos', expr:['step',['coalesce',['get','p'],1],'#f2e8cf',2,'#e9c46a',3,'#f4a261',5,'#e76f51',9,'#b5179e',16,'#7209b7',26,'#3a0ca3'],
+           leyenda:[['1','#f2e8cf'],['2','#e9c46a'],['3-4','#f4a261'],['5-8','#e76f51'],['9-15','#b5179e'],['16-25','#7209b7'],['26 o más','#3a0ca3']] },
+  ano: { titulo:'Año', expr:['step',['coalesce',['get','a'],0],'#cfd8dc',1,'#7f3b08',1940,'#b35806',1960,'#e08214',1980,'#fdb863',1995,'#b2abd2',2010,'#8073ac',2020,'#542788'],
+         leyenda:[['sin dato','#cfd8dc'],['antes de 1940','#7f3b08'],['1940-1959','#b35806'],['1960-1979','#e08214'],['1980-1994','#fdb863'],['1995-2009','#b2abd2'],['2010-2019','#8073ac'],['2020 o después','#542788']] },
+  destino: { titulo:'Destino', expr:['match',['coalesce',['get','d'],''],'H','#e9c46a','C','#e76f51','O','#2a9d8f','I','#6d597a','L','#8d99ae','E','#43aa8b','S','#f94144','Q','#90be6d','D','#4d908e','Z','#adb5bd','#cfd8dc'],
+             leyenda:[['Habitacional','#e9c46a'],['Comercio','#e76f51'],['Oficina','#2a9d8f'],['Industria','#6d597a'],['Bodega','#8d99ae'],['Educación','#43aa8b'],['Salud','#f94144'],['Culto','#90be6d'],['Deporte','#4d908e'],['Estacionamiento','#adb5bd'],['Otro / sin dato','#cfd8dc']] },
+  material: { titulo:'Material', expr:['match',['coalesce',['get','m'],''],'C','#e9c46a','B','#577590','E','#bc6c25','F','#dda15e','A','#4d908e','G','#4d908e','K','#90be6d',['GA','GB','GC','GE','GL','GF'],'#8d99ae','#cfd8dc'],
+              leyenda:[['Albañilería','#e9c46a'],['Hormigón armado','#577590'],['Madera','#bc6c25'],['Adobe','#dda15e'],['Acero','#4d908e'],['Prefabricado','#90be6d'],['Galpón','#8d99ae'],['Otro / sin dato','#cfd8dc']] },
+  fuente: { titulo:'Origen de la forma', expr:['match',['get','f'],'o','#577590','e','#f4a261','#cfd8dc'],
+            leyenda:[['Contorno real (Overture)','#577590'],['Volumen estimado','#f4a261']] },
+};
+
+const mapa = new maplibregl.Map({
+  container: 'mapa',
+  style: { version: 8,
+    sources: { base: { type:'raster', tileSize:256, maxzoom:19,
+      tiles:['https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png','https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'],
+      attribution:'© OpenStreetMap · © CARTO' } },
+    layers: [{ id:'base', type:'raster', source:'base' }] },
+  center:[-70.626,-33.494], zoom:15, pitch:55, bearing:-20, antialias:true });
+mapa.addControl(new maplibregl.NavigationControl({ visualizePitch:true }), 'bottom-right');
+mapa.addControl(new maplibregl.AttributionControl({ customAttribution:'Catastro SII · Edificios: Overture Maps (ODbL: OpenStreetMap, Google, Microsoft)' }));
+
+const $ = (id) => document.getElementById(id);
+let indice = {};   // rol -> [minx,miny,maxx,maxy]
+let seleccion = null;
+
+function leyenda(modo) {
+  const e = ESQUEMAS[modo];
+  $('leyenda').innerHTML = e.leyenda.map(([t,c]) => `<div><i style="background:${c}"></i>${t}</div>`).join('');
+}
+function colorear(modo) {
+  if (mapa.getLayer('edif')) mapa.setPaintProperty('edif', 'fill-extrusion-color',
+    ['case', ['boolean',['feature-state','sel'],false], '#d62828', ESQUEMAS[modo].expr]);
+  leyenda(modo);
+}
+
+function cajaDe(g) {
+  let b=[180,90,-180,-90];
+  const recorrer = (c) => { if (typeof c[0] === 'number') { b[0]=Math.min(b[0],c[0]); b[1]=Math.min(b[1],c[1]); b[2]=Math.max(b[2],c[0]); b[3]=Math.max(b[3],c[1]); } else c.forEach(recorrer); };
+  recorrer(g.coordinates); return b;
+}
+
+async function cargarComuna(codigo) {
+  $('estado').textContent = 'Cargando edificios…';
+  const r = await fetch(BASE + codigo + '.json');
+  if (!r.ok) { $('estado').textContent = 'No encontré los datos de esa comuna.'; return; }
+  const datos = await r.json();
+  indice = {}; let total=[180,90,-180,-90];
+  datos.features.forEach((f, i) => {
+    f.id = i;
+    const b = cajaDe(f.geometry);
+    total=[Math.min(total[0],b[0]),Math.min(total[1],b[1]),Math.max(total[2],b[2]),Math.max(total[3],b[3])];
+    const rol = f.properties.r; if (!rol) return;
+    const a = indice[rol]; indice[rol] = a ? [Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])] : b;
+  });
+  if (mapa.getLayer('edif')) mapa.removeLayer('edif');
+  if (mapa.getSource('edif')) mapa.removeSource('edif');
+  mapa.addSource('edif', { type:'geojson', data:datos });
+  mapa.addLayer({ id:'edif', type:'fill-extrusion', source:'edif', paint:{
+    'fill-extrusion-height': ['case', ['==',['get','m'],'W'], 0.3, ['*', ['coalesce',['get','p'],1], ALTO_PISO]],
+    'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true } });
+  colorear($('modo').value);
+  mapa.fitBounds([[total[0],total[1]],[total[2],total[3]]], { padding:40, pitch:55, bearing:-20, duration:0 });
+  $('estado').textContent = datos.features.length.toLocaleString('es-CL') + ' edificaciones';
+}
+
+function fila(et, v) { return (v === undefined || v === null || v === '') ? '' : `<dt>${et}</dt><dd>${v}</dd>`; }
+function mostrarFicha(p) {
+  const pisos = p.p || 1;
+  const html = `<h2>${p.r ? 'Rol ' + p.r : 'Edificación sin rol asociado'}</h2><dl>
+    ${fila('Dirección', p.dir)}
+    ${fila('Pisos', p.m === 'W' ? '' : pisos)}
+    ${fila('Altura estimada', p.m === 'W' ? '' : (pisos*ALTO_PISO).toFixed(1).replace('.',',') + ' m')}
+    ${fila('Año', p.a)}
+    ${fila('Destino', DES[p.d] || p.d)}
+    ${fila('Material', MAT[p.m] || p.m)}
+    ${fila('Construido', p.c ? p.c.toLocaleString('es-CL') + ' m²' : '')}
+    ${fila('Terreno', p.t ? p.t.toLocaleString('es-CL') + ' m²' : '')}
+    ${fila('Unidades', p.u ? p.u + ' (copropiedad)' : '')}
+    ${fila('Ocupación del lote', p.o ? Math.round(p.o*100) + ' %' : '')}
+    ${fila('Forma', p.f === 'e' ? 'estimada' : 'contorno real')}
+  </dl>
+  <div class="acciones">${p.r ? `<button id="copiar">Copiar rol</button>` : ''}<button id="descargar">Descargar JSON</button></div>`;
+  $('fichaContenido').innerHTML = html; $('ficha').style.display = 'block';
+  if (p.r) $('copiar').onclick = () => navigator.clipboard.writeText(p.r);
+  $('descargar').onclick = () => {
+    const f = mapa.querySourceFeatures('edif').filter((x) => p.r ? x.properties.r === p.r : x.id === seleccion);
+    const blob = new Blob([JSON.stringify({ type:'FeatureCollection', features:f.map((x)=>({type:'Feature',properties:x.properties,geometry:x.geometry})) })], { type:'application/geo+json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (p.r || 'edificio') + '.geojson'; a.click();
+  };
+}
+function seleccionar(id) {
+  if (seleccion !== null) mapa.setFeatureState({ source:'edif', id:seleccion }, { sel:false });
+  seleccion = id; if (id !== null) mapa.setFeatureState({ source:'edif', id }, { sel:true });
+}
+
+mapa.on('click', 'edif', (e) => { const f = e.features[0]; seleccionar(f.id); mostrarFicha(f.properties); });
+mapa.on('mouseenter', 'edif', () => mapa.getCanvas().style.cursor = 'pointer');
+mapa.on('mouseleave', 'edif', () => mapa.getCanvas().style.cursor = '');
+$('cerrar').onclick = () => { $('ficha').style.display = 'none'; seleccionar(null); };
+$('modo').onchange = (e) => colorear(e.target.value);
+function buscar() {
+  const q = $('buscar').value.trim().replace(/\s+/g,'');
+  const b = indice[q];
+  if (!b) { $('estado').textContent = 'No encontré el rol ' + q + ' en esta comuna.'; return; }
+  mapa.fitBounds([[b[0],b[1]],[b[2],b[3]]], { padding:120, maxZoom:18, pitch:55 });
+  mapa.once('idle', () => {
+    const f = mapa.querySourceFeatures('edif').find((x) => x.properties.r === q);
+    if (f) { seleccionar(f.id); mostrarFicha(f.properties); }
+  });
+}
+$('ir').onclick = buscar; $('buscar').addEventListener('keydown', (e) => { if (e.key === 'Enter') buscar(); });
+
+mapa.on('load', async () => {
+  let lista = [{ codigo:'16163', nombre:'San Joaquín' }];
+  try { const r = await fetch(BASE + 'comunas.json'); if (r.ok) lista = await r.json(); } catch (e) {}
+  $('comuna').innerHTML = lista.map((c) => `<option value="${c.codigo}">${c.nombre}</option>`).join('');
+  $('comuna').onchange = (e) => cargarComuna(e.target.value);
+  cargarComuna(lista[0].codigo);
+});
+</script>
+</body>
+</html>
