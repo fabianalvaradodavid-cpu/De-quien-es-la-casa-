@@ -23,7 +23,7 @@
   button:hover { background:#eef2f4; }
   #leyenda { margin-top:12px; font-size:12px; }
   #leyenda div { display:flex; align-items:center; gap:7px; margin:3px 0; }
-  #leyenda i { width:14px; height:14px; border-radius:3px; flex:none; border:1px solid rgba(0,0,0,.1); }
+  #leyenda i { width:22px; height:16px; background-size:22px 22px; border-radius:3px; flex:none; border:1px solid rgba(0,0,0,.1); }
   #estado { font-size:12px; color:var(--suave); margin-top:8px; min-height:16px; }
   .nota { font-size:11px; color:var(--suave); margin-top:12px; line-height:1.4; border-top:1px solid var(--linea); padding-top:8px; }
   .ficha { position:absolute; top:12px; right:12px; width:290px; background:#fff; border:1px solid var(--linea);
@@ -39,11 +39,11 @@
 <div id="mapa"></div>
 <div class="panel">
   <h1>Edificaciones en 3D</h1>
-  <p class="sub">Volúmenes estimados con el catastro del SII</p>
+  <p class="sub">Volúmenes estimados con el catastro del SII y datos satelitales</p>
   <label for="comuna">Comuna</label>
   <select id="comuna"></select>
-  <label for="buscar">Buscar rol (manzana-predio)</label>
-  <div class="fila"><input id="buscar" placeholder="ej. 4801-90006"><button id="ir">Ir</button></div>
+  <div id="cajaBuscar"><label for="buscar">Buscar rol (manzana-predio)</label>
+  <div class="fila"><input id="buscar" placeholder="ej. 4801-90006"><button id="ir">Ir</button></div></div>
   <label for="modo">Colorear por</label>
   <select id="modo">
     <option value="pisos">Número de pisos</option>
@@ -52,14 +52,11 @@
     <option value="material">Material</option>
     <option value="fuente">Origen de la forma</option>
   </select>
-  <label style="display:flex;gap:6px;align-items:center;margin-top:10px;color:var(--tinta)"><input type="checkbox" id="relieve" style="width:auto"> Relieve del terreno</label>
+  <label style="display:flex;gap:6px;align-items:center;margin-top:10px;color:var(--tinta)"><input type="checkbox" id="relieve" style="width:auto" checked> Relieve del terreno</label>
   <div id="leyenda"></div>
   <div id="estado"></div>
-  <p class="nota">En Valparaíso todavía no hay datos del SII por edificio (falta vectorizar los lotes): la altura es la medida por
-  satélite (Google Open Buildings 2.5D, 2023; resolución efectiva de unos 4 m).<br>Altura aproximada: 2,7 m por piso, con el número de pisos del catastro del SII (2.º semestre 2026).
-  La forma de cada edificio viene de Overture Maps (OpenStreetMap, Google Open Buildings y Microsoft); donde no hay
-  contorno, se dibuja un volumen estimado dentro del lote con la superficie construida. No es un levantamiento:
-  sirve para conocer el parque edificado, no para medir.</p>
+  <p class="nota" id="aviso" style="display:none;color:#8a4b08"></p>
+  <p class="nota" id="nota"></p>
 </div>
 <div class="ficha" id="ficha"><button class="cerrar" id="cerrar" aria-label="Cerrar">×</button><div id="fichaContenido"></div></div>
 
@@ -69,6 +66,46 @@ const ALTO_PISO = 2.7;
 const DES = {A:'Agrícola',B:'Agroindustrial',C:'Comercio',D:'Deporte y recreación',E:'Educación y cultura',F:'Forestal',G:'Hotel, motel',H:'Habitacional',I:'Industria',L:'Bodega y almacenaje',M:'Minería',O:'Oficina',P:'Administración pública',Q:'Culto',S:'Salud',T:'Transporte y telecomunicaciones',V:'Otros',W:'Sitio eriazo',Y:'Gallineros y otros',Z:'Estacionamiento'};
 const MAT = {A:'Acero',B:'Hormigón armado',C:'Albañilería',E:'Madera',F:'Adobe',G:'Perfiles metálicos',K:'Prefabricado',L:'Madera laminada',GA:'Galpón de acero',GB:'Galpón de hormigón',GC:'Galpón de albañilería',GE:'Galpón de madera',GL:'Galpón de madera laminada',GF:'Galpón de adobe',OA:'Obra civil de acero',OB:'Obra civil de hormigón',OE:'Obra civil de madera',M:'Marquesina',P:'Pavimento',W:'Piscina',TA:'Techumbre de acero',TE:'Techumbre de madera',TL:'Techumbre de madera laminada'};
 
+// Texturas que imitan cada material (se dibujan en el navegador)
+function azar(semilla) { let a = semilla; return () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; }; }
+function tono(c, d) { return 'rgb(' + c.map((v) => Math.max(0, Math.min(255, Math.round(v + d)))).join(',') + ')'; }
+function ruido(x, n, base, amp, r) { for (let i = 0; i < n * n; i++) { x.fillStyle = tono(base, (r() - .5) * amp); x.fillRect(i % n, Math.floor(i / n), 1, 1); } }
+const DIBUJOS = {
+  'mat-C': (x, n, r) => { x.fillStyle = '#e6d6c2'; x.fillRect(0,0,n,n);                       // ladrillo
+    for (let f = 0; f < n/8; f++) for (let k = -1; k < n/16 + 1; k++) { x.fillStyle = tono([178,70,42], (r()-.5)*36);
+      x.fillRect(k*16 + (f%2)*8 + 1, f*8 + 1, 14, 6); } },
+  'mat-B': (x, n, r) => { ruido(x, n, [160,162,160], 26, r); x.fillStyle = 'rgba(80,80,80,.35)';   // hormigón
+    x.fillRect(0, n/2, n, 1); x.fillRect(n/2, 0, 1, n);
+    [[8,8],[40,8],[8,40],[40,40],[24,24],[56,24],[24,56],[56,56]].forEach(([a,b]) => x.fillRect(a,b,2,2)); },
+  'mat-E': (x, n, r) => { for (let f = 0; f < n/8; f++) { x.fillStyle = tono([128,80,42], (r()-.5)*30);   // madera
+      x.fillRect(0, f*8, n, 8); x.fillStyle = 'rgba(60,35,15,.75)'; x.fillRect(0, f*8+7, n, 1);
+      x.fillStyle = 'rgba(80,48,20,.45)'; for (let k = 0; k < 3; k++) x.fillRect(Math.floor(r()*n), f*8 + 2 + Math.floor(r()*4), 8 + Math.floor(r()*20), 1); } },
+  'mat-L': (x, n, r) => { for (let c = 0; c < n/8; c++) { x.fillStyle = tono([206,158,96], (r()-.5)*24);  // madera laminada
+      x.fillRect(c*8, 0, 8, n); x.fillStyle = 'rgba(140,95,45,.6)'; x.fillRect(c*8+7, 0, 1, n); } },
+  'mat-F': (x, n, r) => { ruido(x, n, [204,170,118], 30, r); x.fillStyle = 'rgba(150,112,62,.8)';  // adobe
+    for (let f = 0; f < n/16; f++) { x.fillRect(0, f*16 + 15, n, 2); for (let k = 0; k < 2; k++) x.fillRect((k*32 + (f%2)*16) % n, f*16, 2, 16); } },
+  'mat-A': (x, n) => { for (let c = 0; c < n; c++) { x.fillStyle = (c % 6 < 3) ? '#7f9db5' : '#4c6a82'; x.fillRect(c, 0, 1, n); } }, // acero
+  'mat-K': (x, n, r) => { ruido(x, n, [222,214,194], 10, r); x.fillStyle = '#a89f8a';            // prefabricado
+    x.fillRect(0, 0, n, 2); x.fillRect(0, 0, 2, n); x.fillStyle = '#8f8775';
+    [[6,6],[n-8,6],[6,n-8],[n-8,n-8]].forEach(([a,b]) => x.fillRect(a,b,2,2)); },
+  'mat-G': (x, n) => { for (let c = 0; c < n; c++) { x.fillStyle = (c % 4 < 2) ? '#d5dde2' : '#a7b4bc'; x.fillRect(c, 0, 1, n); }  // galpón (zinc)
+    x.fillStyle = '#8d9aa2'; x.fillRect(0, n/2, n, 1); },
+  'mat-W': (x, n) => { x.fillStyle = '#2f9fd4'; x.fillRect(0,0,n,n); x.strokeStyle = 'rgba(200,240,255,.8)'; x.lineWidth = 2; // piscina
+    for (let f = 0; f < 4; f++) { x.beginPath(); for (let c = 0; c <= n; c++) { const y = f*16 + 8 + Math.sin(c/n*Math.PI*4)*3; c ? x.lineTo(c,y) : x.moveTo(c,y); } x.stroke(); } },
+  'mat-0': (x, n, r) => ruido(x, n, [228,228,226], 8, r),                                         // sin dato
+};
+const LIENZOS = {};
+for (const [nombre, dibujar] of Object.entries(DIBUJOS)) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; dibujar(c.getContext('2d'), 64, azar(nombre.charCodeAt(4) * 97 + 13));
+  LIENZOS[nombre] = c;
+}
+function agregarTexturas() {
+  for (const [nombre, c] of Object.entries(LIENZOS)) if (!mapa.hasImage(nombre))
+    mapa.addImage(nombre, c.getContext('2d').getImageData(0, 0, 64, 64), { pixelRatio: 2 });
+}
+const TEXTURA = ['match', ['coalesce',['get','m'],''], 'C','mat-C', 'B','mat-B', 'E','mat-E', 'L','mat-L', 'F','mat-F',
+  ['A','G','OA'],'mat-A', 'K','mat-K', ['GA','GB','GC','GE','GL','GF'],'mat-G', 'W','mat-W', 'mat-0'];
+
 const ESQUEMAS = {
   pisos: { titulo:'Pisos', expr:['step',['coalesce',['get','p'],1],'#f2e8cf',2,'#e9c46a',3,'#f4a261',5,'#e76f51',9,'#b5179e',16,'#7209b7',26,'#3a0ca3'],
            leyenda:[['1','#f2e8cf'],['2','#e9c46a'],['3-4','#f4a261'],['5-8','#e76f51'],['9-15','#b5179e'],['16-25','#7209b7'],['26 o más','#3a0ca3']] },
@@ -76,10 +113,8 @@ const ESQUEMAS = {
          leyenda:[['sin dato','#cfd8dc'],['antes de 1940','#7f3b08'],['1940-1959','#b35806'],['1960-1979','#e08214'],['1980-1994','#fdb863'],['1995-2009','#b2abd2'],['2010-2019','#8073ac'],['2020 o después','#542788']] },
   destino: { titulo:'Destino', expr:['match',['coalesce',['get','d'],''],'H','#e9c46a','C','#e76f51','O','#2a9d8f','I','#6d597a','L','#8d99ae','E','#43aa8b','S','#f94144','Q','#90be6d','D','#4d908e','Z','#adb5bd','#cfd8dc'],
              leyenda:[['Habitacional','#e9c46a'],['Comercio','#e76f51'],['Oficina','#2a9d8f'],['Industria','#6d597a'],['Bodega','#8d99ae'],['Educación','#43aa8b'],['Salud','#f94144'],['Culto','#90be6d'],['Deporte','#4d908e'],['Estacionamiento','#adb5bd'],['Otro / sin dato','#cfd8dc']] },
-  material: { titulo:'Material', expr:['match',['coalesce',['get','m'],''],
-                'C','#b5553c','B','#a7a9a6','E','#9c6b3c','L','#c49a6c','F','#c9a46b','A','#6f7f8c','G','#6f7f8c','K','#d3ccbb',
-                ['GA','GB','GC','GE','GL','GF'],'#b8c4cb','W','#4fb3d9','#e3e3e3'],
-              leyenda:[['Albañilería (ladrillo)','#b5553c'],['Hormigón armado','#a7a9a6'],['Madera','#9c6b3c'],['Madera laminada','#c49a6c'],['Adobe','#c9a46b'],['Acero / perfiles','#6f7f8c'],['Prefabricado','#d3ccbb'],['Galpón','#b8c4cb'],['Piscina','#4fb3d9'],['Sin dato','#e3e3e3']] },
+  material: { titulo:'Material', textura:true,
+              leyenda:[['Albañilería (ladrillo)','mat-C'],['Hormigón armado','mat-B'],['Madera','mat-E'],['Madera laminada','mat-L'],['Adobe','mat-F'],['Acero / perfiles metálicos','mat-A'],['Prefabricado','mat-K'],['Galpón','mat-G'],['Piscina','mat-W'],['Sin dato','mat-0']] },
   fuente: { titulo:'Origen de la forma', expr:['match',['get','f'],'o','#577590','e','#f4a261','#cfd8dc'],
             leyenda:[['Contorno real (Overture)','#577590'],['Volumen estimado','#f4a261']] },
 };
@@ -97,11 +132,15 @@ let seleccion = null;
 
 function leyenda(modo) {
   const e = ESQUEMAS[modo];
-  $('leyenda').innerHTML = e.leyenda.map(([t,c]) => `<div><i style="background:${c}"></i>${t}</div>`).join('');
+  $('leyenda').innerHTML = e.leyenda.map(([t,c]) => e.textura
+    ? `<div><i style="background-image:url(${LIENZOS[c].toDataURL()})"></i>${t}</div>`
+    : `<div><i style="background:${c}"></i>${t}</div>`).join('');
 }
 function colorear(modo) {
-  if (mapa.getLayer('edif')) mapa.setPaintProperty('edif', 'fill-extrusion-color',
-    ['case', ['boolean',['feature-state','sel'],false], '#d62828', ESQUEMAS[modo].expr]);
+  if (mapa.getLayer('edif')) {
+    if (ESQUEMAS[modo].textura) mapa.setPaintProperty('edif', 'fill-extrusion-pattern', TEXTURA);
+    else { mapa.setPaintProperty('edif', 'fill-extrusion-pattern', undefined); mapa.setPaintProperty('edif', 'fill-extrusion-color', ESQUEMAS[modo].expr); }
+  }
   leyenda(modo);
 }
 
@@ -113,7 +152,7 @@ function cajaDe(g) {
 
 async function cargarComuna(codigo) {
   $('estado').textContent = 'Cargando edificios…';
-  const r = await fetch(BASE + codigo + '.json');
+  const r = await fetch(BASE + codigo + '.json', { cache:'no-cache' });
   if (!r.ok) { $('estado').textContent = 'No encontré los datos de esa comuna.'; return; }
   const datos = await r.json();
   indice = {}; let total=[180,90,-180,-90];
@@ -125,14 +164,31 @@ async function cargarComuna(codigo) {
     const rol = f.properties.r; if (!rol) return;
     const a = indice[rol]; indice[rol] = a ? [Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])] : b;
   });
-  if (mapa.getLayer('edif')) mapa.removeLayer('edif');
+  seleccion = null; $('ficha').style.display = 'none';
+  for (const id of ['edif-sel', 'edif']) if (mapa.getLayer(id)) mapa.removeLayer(id);
   if (mapa.getSource('edif')) mapa.removeSource('edif');
   mapa.addSource('edif', { type:'geojson', data:datos });
-  mapa.addLayer({ id:'edif', type:'fill-extrusion', source:'edif', paint:{
-    'fill-extrusion-height': ['case', ['==',['get','m'],'W'], 0.3, ['coalesce', ['get','h'], ['*', ['coalesce',['get','p'],1], ALTO_PISO]]],
-    'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true } });
+  const ALTURA = ['case', ['==',['get','m'],'W'], 0.3, ['coalesce', ['get','h'], ['*', ['coalesce',['get','p'],1], ALTO_PISO]]];
+  mapa.addLayer({ id:'edif', type:'fill-extrusion', source:'edif', filter:['!=',['id'],-1], paint:{
+    'fill-extrusion-height': ALTURA, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.95, 'fill-extrusion-vertical-gradient': true } });
+  mapa.addLayer({ id:'edif-sel', type:'fill-extrusion', source:'edif', filter:['==',['id'],-1], paint:{
+    'fill-extrusion-height': ALTURA, 'fill-extrusion-base': 0, 'fill-extrusion-color': '#d62828', 'fill-extrusion-opacity': 0.95 } });
+  // ¿Qué datos del SII trae esta comuna?
+  const hay = { r:false, a:false, d:false, m:false };
+  for (const f of datos.features) { for (const k in hay) if (f.properties[k]) hay[k] = true; if (hay.r && hay.a && hay.d && hay.m) break; }
+  const sinDatos = { ano:!hay.a, destino:!hay.d, material:!hay.m };
+  for (const o of $('modo').options) { o.disabled = !!sinDatos[o.value]; o.textContent = o.dataset.t + (sinDatos[o.value] ? ' (sin datos del SII)' : ''); }
+  if (sinDatos[$('modo').value]) $('modo').value = 'pisos';
+  $('cajaBuscar').style.display = hay.r ? '' : 'none';
+  const satelite = datos.features.some((f) => f.properties.hf === 'g');
+  $('aviso').style.display = hay.r ? 'none' : '';
+  $('aviso').textContent = 'En esta comuna todavía no hay datos del SII por edificación (rol, año, destino, material): para eso hay que vectorizar los lotes con el plugin y cruzarlos.';
+  $('nota').innerHTML = (satelite ? 'Altura: medida por satélite (Google Open Buildings 2.5D, 2023; resolución efectiva de unos 4 m); los pisos son la altura dividida por 2,7 m.'
+                                  : 'Altura aproximada: 2,7 m por piso, con el número de pisos del catastro del SII (2.º semestre 2026).')
+    + '<br>La forma de cada edificio viene de Overture Maps (OpenStreetMap, Google Open Buildings y Microsoft); donde no hay contorno, se dibuja un volumen estimado dentro del lote con la superficie construida. No es un levantamiento: sirve para conocer el parque edificado, no para medir.';
   colorear($('modo').value);
-  mapa.fitBounds([[total[0],total[1]],[total[2],total[3]]], { padding:40, pitch:55, bearing:-20, duration:0 });
+  const cam = mapa.cameraForBounds([[total[0],total[1]],[total[2],total[3]]], { padding:40, bearing:-20 });
+  if (cam) mapa.jumpTo({ center:cam.center, zoom:cam.zoom, bearing:-20, pitch:55 });   // jumpTo: no congela la altura del terreno
   $('estado').textContent = datos.features.length.toLocaleString('es-CL') + ' edificaciones';
 }
 
@@ -162,11 +218,11 @@ function mostrarFicha(p) {
   };
 }
 function seleccionar(id) {
-  if (seleccion !== null) mapa.setFeatureState({ source:'edif', id:seleccion }, { sel:false });
-  seleccion = id; if (id !== null) mapa.setFeatureState({ source:'edif', id }, { sel:true });
+  seleccion = id; const n = id === null ? -1 : id;
+  mapa.setFilter('edif', ['!=',['id'],n]); mapa.setFilter('edif-sel', ['==',['id'],n]);
 }
 
-mapa.on('click', 'edif', (e) => { const f = e.features[0]; seleccionar(f.id); mostrarFicha(f.properties); });
+mapa.on('click', ['edif','edif-sel'], (e) => { const f = e.features[0]; seleccionar(f.id); mostrarFicha(f.properties); });
 mapa.on('mouseenter', 'edif', () => mapa.getCanvas().style.cursor = 'pointer');
 mapa.on('mouseleave', 'edif', () => mapa.getCanvas().style.cursor = '');
 $('cerrar').onclick = () => { $('ficha').style.display = 'none'; seleccionar(null); };
@@ -177,10 +233,14 @@ function relieve(activo) {
     attribution:'Relieve: Mapzen Terrain Tiles (AWS)' });
   mapa.setTerrain(activo ? { source:'dem', exaggeration:1 } : null);
   if (activo && !mapa.getLayer('sombras')) mapa.addLayer({ id:'sombras', type:'hillshade', source:'dem',
-    paint:{ 'hillshade-exaggeration':0.35, 'hillshade-shadow-color':'#8c8c8c' } }, 'edif');
+    paint:{ 'hillshade-exaggeration':0.35, 'hillshade-shadow-color':'#8c8c8c' } }, mapa.getLayer('edif') ? 'edif' : undefined);
   if (mapa.getLayer('sombras')) mapa.setLayoutProperty('sombras', 'visibility', activo ? 'visible' : 'none');
 }
 $('relieve').onchange = (e) => relieve(e.target.checked);
+// MapLibre 4 a veces deja "congelada" la altura del terreno tras mover la cámara por código,
+// y al acercarse la cámara queda bajo el suelo (pantalla en blanco). Se libera al terminar cada movimiento.
+function soltarTerreno() { if (mapa.getTerrain() && !mapa.isMoving() && mapa._elevationFreeze) { mapa._elevationFreeze = false; mapa.triggerRepaint(); } }
+mapa.on('moveend', soltarTerreno); mapa.on('idle', soltarTerreno);
 function buscar() {
   const q = $('buscar').value.trim().replace(/\s+/g,'');
   const b = indice[q];
@@ -193,12 +253,18 @@ function buscar() {
 }
 $('ir').onclick = buscar; $('buscar').addEventListener('keydown', (e) => { if (e.key === 'Enter') buscar(); });
 
+for (const o of $('modo').options) o.dataset.t = o.textContent;
 mapa.on('load', async () => {
+  agregarTexturas();
   let lista = [{ codigo:'16163', nombre:'San Joaquín' }];
-  try { const r = await fetch(BASE + 'comunas.json'); if (r.ok) lista = await r.json(); } catch (e) {}
+  try { const r = await fetch(BASE + 'comunas.json', { cache:'no-cache' }); if (r.ok) lista = await r.json(); } catch (e) {}
   $('comuna').innerHTML = lista.map((c) => `<option value="${c.codigo}">${c.nombre}</option>`).join('');
-  $('comuna').onchange = (e) => { const c = lista.find((x) => x.codigo === e.target.value); cargarComuna(e.target.value).then(() => { $('relieve').checked = !!(c && c.relieve); relieve($('relieve').checked); }); };
-  cargarComuna(lista[0].codigo).then(() => { $('relieve').checked = !!lista[0].relieve; relieve($('relieve').checked); });
+  const pedida = new URLSearchParams(location.search).get('comuna');
+  const inicial = lista.find((c) => c.codigo === pedida) || lista[0];
+  $('comuna').value = inicial.codigo;
+  $('comuna').onchange = (e) => cargarComuna(e.target.value);
+  relieve($('relieve').checked);
+  cargarComuna(inicial.codigo);
 });
 </script>
 </body>
