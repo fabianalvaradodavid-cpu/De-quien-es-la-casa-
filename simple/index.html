@@ -2717,11 +2717,11 @@ function showResult(data) {
 // Roles con predio 90001, 90002, ... corresponden a unidades individuales
 // (deptos, bodegas, estacionamientos) dentro de un edificio acogido a la
 // Ley 19.537 de Copropiedad Inmobiliaria.
-// Los predios 90001… y 70001… son el polígono con que el mapa del SII dibuja un
+// Los predios 90001…, 80001… y 70001… son el polígono con que el mapa del SII dibuja un
 // conjunto en copropiedad (edificio o condominio): las unidades tienen roles propios
 // y no aparecen con ese número en la búsqueda por dirección.
 function esUnidadDeCopropiedad(propiedad) {
-  return !!propiedad && /^[79]0\d{3,}$/.test(propiedad);
+  return !!propiedad && /^[789]0\d{3,}$/.test(String(propiedad));
 }
 
 // ---- Modal "Unidades del edificio" ----
@@ -3035,7 +3035,7 @@ function unirPorRoles(grupos, puedeMoverse = () => true) {
   const claves = Object.keys(grupos);
   const rango = {};
   claves.forEach((k) => {
-    const rs = grupos[k].map(rolDe).filter((r) => r.m && isFinite(r.p) && r.p < 90000);
+    const rs = grupos[k].map(rolDe).filter((r) => r.m && isFinite(r.p) && !esUnidadDeCopropiedad(r.p));
     const ms = new Set(rs.map((r) => r.m));
     if (rs.length && ms.size === 1) rango[k] = { m: rs[0].m, min: Math.min(...rs.map((r) => r.p)), max: Math.max(...rs.map((r) => r.p)), n: grupos[k].length };
   });
@@ -3081,7 +3081,7 @@ function agruparEdificios(items) {
   // ("524-58 ELEUTERO RAMIREZ 1070 DP 504" junto a "524-57 … ELEUTERIO RAMIREZ 1070 …")
   const rangoDe = (lista) => {
     const rs = lista.map((x) => String((x.u && x.u.rol) || '').split('-')).map((r) => ({ m: r[0], p: parseInt(r[1], 10) }))
-      .filter((r) => r.m && isFinite(r.p) && r.p < 90000);
+      .filter((r) => r.m && isFinite(r.p) && !esUnidadDeCopropiedad(r.p));
     const ms = new Set(rs.map((r) => r.m));
     return rs.length && ms.size === 1 ? { m: rs[0].m, min: Math.min(...rs.map((r) => r.p)), max: Math.max(...rs.map((r) => r.p)) } : null;
   };
@@ -3734,7 +3734,7 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
     const rolDe = (u) => String(u.rol || `${u.manzana}-${u.predio}`);
     const deManzana = todas.filter((u) => splitRol(rolDe(u)).manzana === String(manzana));
     const predios = [...new Set(deManzana.map((u) => parseInt(splitRol(rolDe(u)).propiedad, 10)))]
-      .filter((n) => isFinite(n) && n < 90000).sort((a, b) => a - b);
+      .filter((n) => isFinite(n) && !esUnidadDeCopropiedad(n)).sort((a, b) => a - b);
     const faltan = [];
     for (let i = 1; i < predios.length && faltan.length < MAX_HUECOS; i++) {
       const hueco = predios[i] - predios[i - 1] - 1;
