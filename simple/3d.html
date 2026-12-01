@@ -52,9 +52,11 @@
     <option value="material">Material</option>
     <option value="fuente">Origen de la forma</option>
   </select>
+  <label style="display:flex;gap:6px;align-items:center;margin-top:10px;color:var(--tinta)"><input type="checkbox" id="relieve" style="width:auto"> Relieve del terreno</label>
   <div id="leyenda"></div>
   <div id="estado"></div>
-  <p class="nota">Altura aproximada: 2,7 m por piso, con el número de pisos del catastro del SII (2.º semestre 2026).
+  <p class="nota">En Valparaíso todavía no hay datos del SII por edificio (falta vectorizar los lotes): la altura es la medida por
+  satélite (Google Open Buildings 2.5D, 2023; resolución efectiva de unos 4 m).<br>Altura aproximada: 2,7 m por piso, con el número de pisos del catastro del SII (2.º semestre 2026).
   La forma de cada edificio viene de Overture Maps (OpenStreetMap, Google Open Buildings y Microsoft); donde no hay
   contorno, se dibuja un volumen estimado dentro del lote con la superficie construida. No es un levantamiento:
   sirve para conocer el parque edificado, no para medir.</p>
@@ -74,22 +76,20 @@ const ESQUEMAS = {
          leyenda:[['sin dato','#cfd8dc'],['antes de 1940','#7f3b08'],['1940-1959','#b35806'],['1960-1979','#e08214'],['1980-1994','#fdb863'],['1995-2009','#b2abd2'],['2010-2019','#8073ac'],['2020 o después','#542788']] },
   destino: { titulo:'Destino', expr:['match',['coalesce',['get','d'],''],'H','#e9c46a','C','#e76f51','O','#2a9d8f','I','#6d597a','L','#8d99ae','E','#43aa8b','S','#f94144','Q','#90be6d','D','#4d908e','Z','#adb5bd','#cfd8dc'],
              leyenda:[['Habitacional','#e9c46a'],['Comercio','#e76f51'],['Oficina','#2a9d8f'],['Industria','#6d597a'],['Bodega','#8d99ae'],['Educación','#43aa8b'],['Salud','#f94144'],['Culto','#90be6d'],['Deporte','#4d908e'],['Estacionamiento','#adb5bd'],['Otro / sin dato','#cfd8dc']] },
-  material: { titulo:'Material', expr:['match',['coalesce',['get','m'],''],'C','#e9c46a','B','#577590','E','#bc6c25','F','#dda15e','A','#4d908e','G','#4d908e','K','#90be6d',['GA','GB','GC','GE','GL','GF'],'#8d99ae','#cfd8dc'],
-              leyenda:[['Albañilería','#e9c46a'],['Hormigón armado','#577590'],['Madera','#bc6c25'],['Adobe','#dda15e'],['Acero','#4d908e'],['Prefabricado','#90be6d'],['Galpón','#8d99ae'],['Otro / sin dato','#cfd8dc']] },
+  material: { titulo:'Material', expr:['match',['coalesce',['get','m'],''],
+                'C','#b5553c','B','#a7a9a6','E','#9c6b3c','L','#c49a6c','F','#c9a46b','A','#6f7f8c','G','#6f7f8c','K','#d3ccbb',
+                ['GA','GB','GC','GE','GL','GF'],'#b8c4cb','W','#4fb3d9','#e3e3e3'],
+              leyenda:[['Albañilería (ladrillo)','#b5553c'],['Hormigón armado','#a7a9a6'],['Madera','#9c6b3c'],['Madera laminada','#c49a6c'],['Adobe','#c9a46b'],['Acero / perfiles','#6f7f8c'],['Prefabricado','#d3ccbb'],['Galpón','#b8c4cb'],['Piscina','#4fb3d9'],['Sin dato','#e3e3e3']] },
   fuente: { titulo:'Origen de la forma', expr:['match',['get','f'],'o','#577590','e','#f4a261','#cfd8dc'],
             leyenda:[['Contorno real (Overture)','#577590'],['Volumen estimado','#f4a261']] },
 };
 
 const mapa = new maplibregl.Map({
   container: 'mapa',
-  style: { version: 8,
-    sources: { base: { type:'raster', tileSize:256, maxzoom:19,
-      tiles:['https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png','https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'],
-      attribution:'© OpenStreetMap · © CARTO' } },
-    layers: [{ id:'base', type:'raster', source:'base' }] },
-  center:[-70.626,-33.494], zoom:15, pitch:55, bearing:-20, antialias:true });
+  style: 'https://tiles.openfreemap.org/styles/positron',
+  center:[-70.626,-33.494], zoom:15, pitch:55, bearing:-20, antialias:true, attributionControl:false });
 mapa.addControl(new maplibregl.NavigationControl({ visualizePitch:true }), 'bottom-right');
-mapa.addControl(new maplibregl.AttributionControl({ customAttribution:'Catastro SII · Edificios: Overture Maps (ODbL: OpenStreetMap, Google, Microsoft)' }));
+mapa.addControl(new maplibregl.AttributionControl({ customAttribution:'Mapa base: OpenFreeMap · Catastro SII · Edificios: Overture Maps (ODbL: OpenStreetMap, Google, Microsoft) · Alturas: Google Open Buildings 2.5D (CC BY 4.0)' }));
 
 const $ = (id) => document.getElementById(id);
 let indice = {};   // rol -> [minx,miny,maxx,maxy]
@@ -107,7 +107,7 @@ function colorear(modo) {
 
 function cajaDe(g) {
   let b=[180,90,-180,-90];
-  const recorrer = (c) => { if (typeof c[0] === 'number') { b[0]=Math.min(b[0],c[0]); b[1]=Math.min(b[1],c[1]); b[2]=Math.max(b[2],c[0]); b[3]=Math.max(b[3],c[1]); } else c.forEach(recorrer); };
+  const recorrer = (c) => { if (!c || !c.length) return; if (typeof c[0] === 'number') { b[0]=Math.min(b[0],c[0]); b[1]=Math.min(b[1],c[1]); b[2]=Math.max(b[2],c[0]); b[3]=Math.max(b[3],c[1]); } else c.forEach(recorrer); };
   recorrer(g.coordinates); return b;
 }
 
@@ -117,6 +117,7 @@ async function cargarComuna(codigo) {
   if (!r.ok) { $('estado').textContent = 'No encontré los datos de esa comuna.'; return; }
   const datos = await r.json();
   indice = {}; let total=[180,90,-180,-90];
+  datos.features = datos.features.filter((f) => f.geometry && f.geometry.coordinates && f.geometry.coordinates.length);
   datos.features.forEach((f, i) => {
     f.id = i;
     const b = cajaDe(f.geometry);
@@ -128,7 +129,7 @@ async function cargarComuna(codigo) {
   if (mapa.getSource('edif')) mapa.removeSource('edif');
   mapa.addSource('edif', { type:'geojson', data:datos });
   mapa.addLayer({ id:'edif', type:'fill-extrusion', source:'edif', paint:{
-    'fill-extrusion-height': ['case', ['==',['get','m'],'W'], 0.3, ['*', ['coalesce',['get','p'],1], ALTO_PISO]],
+    'fill-extrusion-height': ['case', ['==',['get','m'],'W'], 0.3, ['coalesce', ['get','h'], ['*', ['coalesce',['get','p'],1], ALTO_PISO]]],
     'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true } });
   colorear($('modo').value);
   mapa.fitBounds([[total[0],total[1]],[total[2],total[3]]], { padding:40, pitch:55, bearing:-20, duration:0 });
@@ -140,8 +141,8 @@ function mostrarFicha(p) {
   const pisos = p.p || 1;
   const html = `<h2>${p.r ? 'Rol ' + p.r : 'Edificación sin rol asociado'}</h2><dl>
     ${fila('Dirección', p.dir)}
-    ${fila('Pisos', p.m === 'W' ? '' : pisos)}
-    ${fila('Altura estimada', p.m === 'W' ? '' : (pisos*ALTO_PISO).toFixed(1).replace('.',',') + ' m')}
+    ${fila(p.r ? 'Pisos' : 'Pisos (estimados)', p.m === 'W' ? '' : pisos)}
+    ${fila(p.hf === 'g' ? 'Altura medida (satélite)' : 'Altura estimada', p.m === 'W' ? '' : (p.h || pisos*ALTO_PISO).toFixed(1).replace('.',',') + ' m')}
     ${fila('Año', p.a)}
     ${fila('Destino', DES[p.d] || p.d)}
     ${fila('Material', MAT[p.m] || p.m)}
@@ -170,6 +171,16 @@ mapa.on('mouseenter', 'edif', () => mapa.getCanvas().style.cursor = 'pointer');
 mapa.on('mouseleave', 'edif', () => mapa.getCanvas().style.cursor = '');
 $('cerrar').onclick = () => { $('ficha').style.display = 'none'; seleccionar(null); };
 $('modo').onchange = (e) => colorear(e.target.value);
+function relieve(activo) {
+  if (!mapa.getSource('dem')) mapa.addSource('dem', { type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:15,
+    tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+    attribution:'Relieve: Mapzen Terrain Tiles (AWS)' });
+  mapa.setTerrain(activo ? { source:'dem', exaggeration:1 } : null);
+  if (activo && !mapa.getLayer('sombras')) mapa.addLayer({ id:'sombras', type:'hillshade', source:'dem',
+    paint:{ 'hillshade-exaggeration':0.35, 'hillshade-shadow-color':'#8c8c8c' } }, 'edif');
+  if (mapa.getLayer('sombras')) mapa.setLayoutProperty('sombras', 'visibility', activo ? 'visible' : 'none');
+}
+$('relieve').onchange = (e) => relieve(e.target.checked);
 function buscar() {
   const q = $('buscar').value.trim().replace(/\s+/g,'');
   const b = indice[q];
@@ -186,8 +197,8 @@ mapa.on('load', async () => {
   let lista = [{ codigo:'16163', nombre:'San Joaquín' }];
   try { const r = await fetch(BASE + 'comunas.json'); if (r.ok) lista = await r.json(); } catch (e) {}
   $('comuna').innerHTML = lista.map((c) => `<option value="${c.codigo}">${c.nombre}</option>`).join('');
-  $('comuna').onchange = (e) => cargarComuna(e.target.value);
-  cargarComuna(lista[0].codigo);
+  $('comuna').onchange = (e) => { const c = lista.find((x) => x.codigo === e.target.value); cargarComuna(e.target.value).then(() => { $('relieve').checked = !!(c && c.relieve); relieve($('relieve').checked); }); };
+  cargarComuna(lista[0].codigo).then(() => { $('relieve').checked = !!lista[0].relieve; relieve($('relieve').checked); });
 });
 </script>
 </body>
