@@ -817,7 +817,7 @@
   <div id="map">
     <div id="buscador">
       <form id="buscador-form" role="search">
-        <input type="search" id="buscador-input" placeholder="Dirección, lugar o coordenadas (ej: Lastarria 70, Santiago · -33.4378, -70.6505)" aria-label="Buscar dirección, lugar o coordenadas" autocomplete="off">
+        <input type="search" id="buscador-input" placeholder="Dirección, rol o coordenadas (ej: Lastarria 70, Santiago · 4801-90006 San Joaquín)" aria-label="Buscar dirección, rol, lugar o coordenadas" autocomplete="off">
         <button type="submit">Buscar</button>
       </form>
       <ul id="buscador-resultados" aria-live="polite"></ul>
@@ -4327,10 +4327,69 @@ function ordenarChile(lat, lng, conSigno) {
   return { lat, lng, formato: 'coordenadas' };
 }
 
+// ---- Búsqueda por rol ----
+// "4801-90006 San Joaquín" (o solo "4801-90006": se usa la comuna del centro del mapa). El SII da la
+// ubicación del predio en la misma consulta que trae su avalúo (getPredioNacional).
+function leerRol(q) {
+  const m = q.match(/^\s*(?:rol\s*:?\s*)?(\d{1,5})\s*-\s*(\d{1,6})(?:\s*-\s*[0-9kK])?\s*(?:[,;]\s*)?(.*)$/i);
+  if (!m) return null;
+  return { manzana: m[1], predio: m[2], comuna: m[3].replace(/^(de|en|comuna( de)?)\s+/i, '').trim() };
+}
+
+function comunaPorNombre(texto) {
+  const k = normNombre(texto);
+  if (!k) return null;
+  const exacta = COMUNAS_SII.find(([, n]) => normNombre(n) === k || ALIAS_NOMBRE[normNombre(n)] === k);
+  if (exacta) return { codigo: exacta[0], nombre: exacta[1] };
+  const parecidas = COMUNAS_SII.filter(([, n]) => normNombre(n).startsWith(k) || normNombre(n).includes(k));
+  return parecidas.length === 1 ? { codigo: parecidas[0][0], nombre: parecidas[0][1] } : null;
+}
+
+async function buscarPorRol(rol) {
+  let comuna = null;
+  if (rol.comuna) {
+    comuna = comunaPorNombre(rol.comuna);
+    if (!comuna) { avisoBusqueda('No reconozco la comuna «' + rol.comuna + '». Escríbela completa, por ej.: 4801-90006 San Joaquín'); return; }
+  } else {
+    await cargarComunasGeo();
+    const c = map.getCenter();
+    const cand = comunasCandidatas(c.lat, c.lng);
+    if (!cand.length) { avisoBusqueda('Escribe también la comuna, por ej.: 4801-90006 San Joaquín'); return; }
+    comuna = { codigo: cand[0].codigo, nombre: nombreSiiPorCodigo[cand[0].codigo] || cand[0].nombre };
+  }
+  const rolTxt = Number(rol.manzana) + '-' + Number(rol.predio);
+  avisoBusqueda('Buscando el rol ' + rolTxt + ' de ' + comuna.nombre + ' en el SII…');
+  let d = null, error = null;
+  for (const codigo of (SUBCOMUNAS_SII[comuna.codigo] || [comuna.codigo])) {
+    try {
+      d = await obtenerPredioNacional(codigo, rol.manzana, rol.predio);
+      if (d && String(d.existePredio) !== '0' && d.ubicacionX) break;
+      d = null;
+    } catch (err) { error = err; d = null; }
+  }
+  if (!d) {
+    if (error && /429/.test(String(error.message))) avisoBusqueda('El SII está limitando las consultas por un rato. Intenta de nuevo más tarde.');
+    else if (error) avisoBusqueda('No se pudo consultar al SII (' + (error.message || error) + ').');
+    else avisoBusqueda('El SII no tiene el rol ' + rolTxt + ' en ' + comuna.nombre + (rol.comuna ? '.' : ' (la comuna del centro del mapa). Agrega la comuna, por ej.: ' + rolTxt + ' San Joaquín'));
+    return;
+  }
+  // El SII llama ubicacionX a la latitud y ubicacionY a la longitud
+  let lat = Number(d.ubicacionX), lng = Number(d.ubicacionY);
+  if (Math.abs(lat) > Math.abs(lng)) [lat, lng] = [lng, lat];
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !lng) {
+    avisoBusqueda('El SII tiene el rol ' + rolTxt + ' (' + (d.direccion || '').trim() + '), pero no informa su ubicación en el mapa.');
+    return;
+  }
+  irADireccion({ lat, lng, precision: 'exacta' });
+}
+
 buscadorForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const q = buscadorInput.value.trim();
   if (!q) return;
+  // Rol (manzana-predio, con o sin comuna)
+  const rol = leerRol(q);
+  if (rol) { await buscarPorRol(rol); return; }
   // Coordenadas: directo a ese punto
   const coords = leerCoordenadas(q);
   if (coords) {
