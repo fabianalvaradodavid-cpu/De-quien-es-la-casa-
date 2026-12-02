@@ -1,1 +1,189 @@
-[{"codigo":"16163","nombre":"San Joaquín"},{"codigo":"5101","nombre":"Valparaíso","relieve":true}]
+[
+{
+"codigo": "16163",
+"nombre": "San Joaquín",
+"region": "Metropolitana"
+},
+{
+"codigo": "5406",
+"nombre": "Algarrobo",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5203",
+"nombre": "Cabildo",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5702",
+"nombre": "Calle Larga",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5403",
+"nombre": "Cartagena",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5305",
+"nombre": "Casablanca",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5603",
+"nombre": "Catemu",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5309",
+"nombre": "Concón",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5405",
+"nombre": "El Quisco",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5404",
+"nombre": "El Tabo",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5503",
+"nombre": "Hijuelas",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5504",
+"nombre": "La Calera",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5505",
+"nombre": "La Cruz",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5201",
+"nombre": "La Ligua",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5506",
+"nombre": "Limache",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5606",
+"nombre": "Llaillay",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5701",
+"nombre": "Los Andes",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5502",
+"nombre": "Nogales",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5507",
+"nombre": "Olmué",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5602",
+"nombre": "Panquehue",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5205",
+"nombre": "Papudo",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5202",
+"nombre": "Petorca",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5307",
+"nombre": "Puchuncaví",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5604",
+"nombre": "Putaendo",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5501",
+"nombre": "Quillota",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5304",
+"nombre": "Quilpué",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5306",
+"nombre": "Quintero",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5704",
+"nombre": "Rinconada",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5401",
+"nombre": "San Antonio",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5703",
+"nombre": "San Esteban",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5601",
+"nombre": "San Felipe",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5605",
+"nombre": "Santa María",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5402",
+"nombre": "Santo Domingo",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5301",
+"nombre": "Valparaíso",
+"region": "de Valparaíso",
+"partes": 2
+},
+{
+"codigo": "5303",
+"nombre": "Villa Alemana",
+"region": "de Valparaíso"
+},
+{
+"codigo": "5302",
+"nombre": "Viña del Mar",
+"region": "de Valparaíso",
+"partes": 2
+},
+{
+"codigo": "5204",
+"nombre": "Zapallar",
+"region": "de Valparaíso"
+}
+]
