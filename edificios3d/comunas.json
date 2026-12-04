@@ -185,5 +185,83 @@
 "codigo": "5204",
 "nombre": "Zapallar",
 "region": "de Valparaíso"
+},
+{
+"codigo": "4104",
+"nombre": "Andacollo",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4304",
+"nombre": "Canela",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4205",
+"nombre": "Combarbalá",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4103",
+"nombre": "Coquimbo",
+"region": "de Coquimbo",
+"partes": 2
+},
+{
+"codigo": "4301",
+"nombre": "Illapel",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4102",
+"nombre": "La Higuera",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4101",
+"nombre": "La Serena",
+"region": "de Coquimbo",
+"partes": 2
+},
+{
+"codigo": "4303",
+"nombre": "Los Vilos",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4203",
+"nombre": "Monte Patria",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4201",
+"nombre": "Ovalle",
+"region": "de Coquimbo",
+"partes": 2
+},
+{
+"codigo": "4106",
+"nombre": "Paihuano",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4204",
+"nombre": "Punitaqui",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4206",
+"nombre": "Río Hurtado",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4302",
+"nombre": "Salamanca",
+"region": "de Coquimbo"
+},
+{
+"codigo": "4105",
+"nombre": "Vicuña",
+"region": "de Coquimbo"
 }
 ]
