@@ -751,6 +751,8 @@
   header .titles{ flex:1 1 320px; min-width:0; }
   header .corto{ display:none; }
   .accesos{ margin-left:auto; display:flex; gap:0.55rem; flex-wrap:wrap; }
+  .predio-resaltado{ animation:predio-late 1.6s ease-in-out infinite; filter:drop-shadow(0 0 4px rgba(255,204,0,0.9)); }
+  @keyframes predio-late{ 0%,100%{ stroke-opacity:1; } 50%{ stroke-opacity:0.45; } }
   .acceso-3d{ background:#2f7d74; box-shadow:0 2px 0 #1f5a53; }
   .acceso-3d:hover{ background:#276b63; }
   .acceso-3d:active{ box-shadow:0 1px 0 #1f5a53; }
@@ -2031,6 +2033,7 @@ document.getElementById('street-view-btn').addEventListener('click', async () =>
 });
 
 function hideResult() {
+  if (capaResalte) { map.removeLayer(capaResalte); capaResalte = null; }
   document.getElementById('result').classList.remove('visible');
   document.getElementById('copied-msg').classList.remove('visible');
 }
@@ -2674,8 +2677,61 @@ function filasCatastro(c) {
   return filas;
 }
 
+// ---- Resaltar en el mapa el predio consultado ----
+// Usa los lotes vectorizados (con rol) publicados en ../lotes/<comuna>/<manzana // 100>.json. Si la comuna aún no
+// tiene lotes, o el rol no está, se marca su ubicación con un círculo. En copropiedad (unidades), se resalta el
+// lote del conjunto: el que contiene el punto consultado dentro de la misma manzana.
+let capaResalte = null;
+const lotesCache = {};
+function lotesDe(codigo, mz) {
+  const clave = codigo + '/' + Math.floor(Number(mz) / 100);
+  if (!(clave in lotesCache)) {
+    lotesCache[clave] = fetch('../lotes/' + clave + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+  return lotesCache[clave];
+}
+function puntoEnAnillo(x, y, anillo) {
+  let dentro = false;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+async function resaltarPredio(data) {
+  if (capaResalte) { map.removeLayer(capaResalte); capaResalte = null; }
+  if (!data || !data.rol || !data.comunaCodigo) return;
+  const [mz, pr] = String(data.rol).split('-').map((x) => String(Number(x)));
+  // ubicación del predio según el SII (latitud en ubicacionX), o el punto tocado
+  const raw = data.raw || data;
+  let lat = Number(raw.ubicacionX), lng = Number(raw.ubicacionY);
+  if (Math.abs(lat) > Math.abs(lng)) [lat, lng] = [lng, lat];
+  if (!lat || !lng) { const m = marker && marker.getLatLng(); if (m) { lat = m.lat; lng = m.lng; } }
+  const pedido = data.rol;
+  const estilo = { color: '#ffcc00', weight: 4, opacity: 1, fillColor: '#ffcc00', fillOpacity: 0.28, className: 'predio-resaltado', interactive: false };
+  let anillos = null;
+  const d = await lotesDe(data.comunaCodigo, mz);
+  const m = d && d[mz];
+  if (m) {
+    anillos = m[pr] || null;
+    const t = (marker && marker.getLatLng()) || (lat ? { lat, lng } : null);
+    if (!anillos && t) {   // unidad de copropiedad u otro: el lote de la manzana que contiene el punto tocado
+      const p = [t.lng, t.lat];
+      const hallado = Object.values(m).find((lista) => lista.some((a) => puntoEnAnillo(p[0], p[1], a)));
+      if (hallado) anillos = hallado;
+    }
+  }
+  if (!document.getElementById('rol-value') || document.getElementById('rol-value').textContent !== pedido) return; // ya se consultó otro
+  if (anillos) {
+    capaResalte = L.polygon(anillos.map((a) => a.map(([x, y]) => [y, x])), estilo).addTo(map);
+  } else if (lat && lng) {
+    capaResalte = L.circle([lat, lng], Object.assign({ radius: 9 }, estilo)).addTo(map);
+  }
+}
+
 function showResult(data) {
   document.getElementById('rol-value').textContent = data.rol || '—';
+  resaltarPredio(data);
   // Material, calidad, año y m² desde el catastro de la comuna (si el sitio lo tiene)
   // El catastro del sitio es solo de predios no agrícolas: un rol agrícola con el mismo número
   // es otra propiedad (p. ej. 376-2 agrícola de Mariquina ≠ 376-2 urbano de calle Llaima)
