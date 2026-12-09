@@ -2,266 +2,611 @@
 {
 "codigo": "16163",
 "nombre": "San Joaquín",
-"region": "Metropolitana"
+"region": "Metropolitana",
+"caja": [
+-70.6425,
+-33.5189,
+-70.6108,
+-33.469
+]
+},
+{
+"codigo": "15105",
+"nombre": "Ñuñoa",
+"region": "Metropolitana",
+"caja": [
+-70.6312,
+-33.4748,
+-70.5711,
+-33.4343
+]
+},
+{
+"codigo": "16106",
+"nombre": "San Miguel",
+"region": "Metropolitana",
+"caja": [
+-70.6706,
+-33.5185,
+-70.6369,
+-33.4769
+]
+},
+{
+"codigo": "16153",
+"nombre": "San Ramón",
+"region": "Metropolitana",
+"caja": [
+-70.6547,
+-33.558,
+-70.6314,
+-33.5175
+]
 },
 {
 "codigo": "5406",
 "nombre": "Algarrobo",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.696,
+-33.4022,
+-71.5231,
+-33.2573
+]
 },
 {
 "codigo": "5203",
 "nombre": "Cabildo",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.142,
+-32.6302,
+-70.4553,
+-32.2773
+]
 },
 {
 "codigo": "5702",
 "nombre": "Calle Larga",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-70.6763,
+-33.0833,
+-70.4145,
+-32.8255
+]
 },
 {
 "codigo": "5403",
 "nombre": "Cartagena",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.6256,
+-33.6071,
+-71.3333,
+-33.4525
+]
 },
 {
 "codigo": "5305",
 "nombre": "Casablanca",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.7057,
+-33.4876,
+-71.2076,
+-33.1573
+]
 },
 {
 "codigo": "5603",
 "nombre": "Catemu",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.0436,
+-32.8259,
+-70.8247,
+-32.6135
+]
 },
 {
 "codigo": "5309",
 "nombre": "Concón",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.5531,
+-32.9914,
+-71.3933,
+-32.9181
+]
 },
 {
 "codigo": "5405",
 "nombre": "El Quisco",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.7037,
+-33.445,
+-71.5893,
+-33.3722
+]
 },
 {
 "codigo": "5404",
 "nombre": "El Tabo",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.6793,
+-33.5315,
+-71.478,
+-33.4292
+]
 },
 {
 "codigo": "5503",
 "nombre": "Hijuelas",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.1784,
+-32.9892,
+-71.0045,
+-32.7426
+]
 },
 {
 "codigo": "5504",
 "nombre": "La Calera",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.2315,
+-32.8653,
+-71.0878,
+-32.7544
+]
 },
 {
 "codigo": "5505",
 "nombre": "La Cruz",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.3278,
+-32.8696,
+-71.1678,
+-32.7869
+]
 },
 {
 "codigo": "5201",
 "nombre": "La Ligua",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.536,
+-32.6188,
+-71.0558,
+-32.1367
+]
 },
 {
 "codigo": "5506",
 "nombre": "Limache",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.4574,
+-33.1495,
+-71.1404,
+-32.9203
+]
 },
 {
 "codigo": "5606",
 "nombre": "Llaillay",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.0378,
+-32.9767,
+-70.7359,
+-32.8055
+]
 },
 {
 "codigo": "5701",
 "nombre": "Los Andes",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-70.6592,
+-33.1625,
+-70.007,
+-32.744
+]
 },
 {
 "codigo": "5502",
 "nombre": "Nogales",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.2956,
+-32.7978,
+-71.0436,
+-32.594
+]
 },
 {
 "codigo": "5507",
 "nombre": "Olmué",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.2218,
+-33.117,
+-71.0015,
+-32.9607
+]
 },
 {
 "codigo": "5602",
 "nombre": "Panquehue",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-70.946,
+-32.8306,
+-70.7409,
+-32.734
+]
 },
 {
 "codigo": "5205",
 "nombre": "Papudo",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.4624,
+-32.5408,
+-71.2849,
+-32.4037
+]
 },
 {
 "codigo": "5202",
 "nombre": "Petorca",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.1799,
+-32.3801,
+-70.5746,
+-32.0346
+]
 },
 {
 "codigo": "5307",
 "nombre": "Puchuncaví",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.509,
+-32.8562,
+-71.2948,
+-32.627
+]
 },
 {
 "codigo": "5604",
 "nombre": "Putaendo",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-70.8319,
+-32.7145,
+-70.2375,
+-32.2817
+]
 },
 {
 "codigo": "5501",
 "nombre": "Quillota",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.4453,
+-32.9723,
+-71.1272,
+-32.838
+]
 },
 {
 "codigo": "5304",
 "nombre": "Quilpué",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.4854,
+-33.2386,
+-70.998,
+-33.0062
+]
 },
 {
 "codigo": "5306",
 "nombre": "Quintero",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.5465,
+-32.9253,
+-71.4073,
+-32.7658
+]
 },
 {
 "codigo": "5704",
 "nombre": "Rinconada",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-70.7608,
+-32.9578,
+-70.6581,
+-32.7873
+]
 },
 {
 "codigo": "5401",
 "nombre": "San Antonio",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.6268,
+-33.7844,
+-71.3431,
+-33.554
+]
 },
 {
 "codigo": "5703",
 "nombre": "San Esteban",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-70.6106,
+-32.9065,
+-70.1449,
+-32.4516
+]
 },
 {
 "codigo": "5601",
 "nombre": "San Felipe",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-70.8633,
+-32.8251,
+-70.6373,
+-32.6631
+]
 },
 {
 "codigo": "5605",
 "nombre": "Santa María",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-70.6831,
+-32.8128,
+-70.5378,
+-32.5837
+]
 },
 {
 "codigo": "5402",
 "nombre": "Santo Domingo",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.828,
+-33.9474,
+-71.5449,
+-33.6214
+]
 },
 {
 "codigo": "5301",
 "nombre": "Valparaíso",
 "region": "de Valparaíso",
+"caja": [
+-71.7394,
+-33.2133,
+-71.4239,
+-33.0186
+],
 "partes": 2
 },
 {
 "codigo": "5303",
 "nombre": "Villa Alemana",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.3997,
+-33.1136,
+-71.2689,
+-33.0153
+]
 },
 {
 "codigo": "5302",
 "nombre": "Viña del Mar",
 "region": "de Valparaíso",
+"caja": [
+-71.5861,
+-33.1015,
+-71.4523,
+-32.9463
+],
 "partes": 2
 },
 {
 "codigo": "5204",
 "nombre": "Zapallar",
-"region": "de Valparaíso"
+"region": "de Valparaíso",
+"caja": [
+-71.4753,
+-32.6817,
+-71.2159,
+-32.4996
+]
 },
 {
 "codigo": "4104",
 "nombre": "Andacollo",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.2131,
+-30.395,
+-70.9119,
+-30.1201
+]
 },
 {
 "codigo": "4304",
 "nombre": "Canela",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.6405,
+-31.7787,
+-71.0952,
+-31.152
+]
 },
 {
 "codigo": "4205",
 "nombre": "Combarbalá",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.2786,
+-31.3983,
+-70.6134,
+-30.8438
+]
 },
 {
 "codigo": "4103",
 "nombre": "Coquimbo",
 "region": "de Coquimbo",
+"caja": [
+-71.6534,
+-30.5017,
+-71.1215,
+-29.934
+],
 "partes": 2
 },
 {
 "codigo": "4301",
 "nombre": "Illapel",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.3952,
+-31.8996,
+-70.5459,
+-31.314
+]
 },
 {
 "codigo": "4102",
 "nombre": "La Higuera",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.5303,
+-29.6903,
+-70.499,
+-29.0487
+]
 },
 {
 "codigo": "4101",
 "nombre": "La Serena",
 "region": "de Coquimbo",
+"caja": [
+-71.3399,
+-30.1135,
+-70.7222,
+-29.5597
+],
 "partes": 2
 },
 {
 "codigo": "4303",
 "nombre": "Los Vilos",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.5517,
+-32.1951,
+-70.9709,
+-31.6836
+]
 },
 {
 "codigo": "4203",
 "nombre": "Monte Patria",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.1156,
+-31.2825,
+-70.2809,
+-30.5034
+]
 },
 {
 "codigo": "4201",
 "nombre": "Ovalle",
 "region": "de Coquimbo",
+"caja": [
+-71.7105,
+-31.2103,
+-70.8663,
+-30.3185
+],
 "partes": 2
 },
 {
 "codigo": "4106",
 "nombre": "Paihuano",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-70.5659,
+-30.482,
+-70.1301,
+-29.9723
+]
 },
 {
 "codigo": "4204",
 "nombre": "Punitaqui",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.5484,
+-31.1603,
+-71.0247,
+-30.7196
+]
 },
 {
 "codigo": "4206",
 "nombre": "Río Hurtado",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.0636,
+-30.6927,
+-70.1886,
+-30.2221
+]
 },
 {
 "codigo": "4302",
 "nombre": "Salamanca",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.0956,
+-32.1271,
+-70.2785,
+-31.5518
+]
 },
 {
 "codigo": "4105",
 "nombre": "Vicuña",
-"region": "de Coquimbo"
+"region": "de Coquimbo",
+"caja": [
+-71.0494,
+-30.3826,
+-69.8885,
+-29.3909
+]
 }
 ]

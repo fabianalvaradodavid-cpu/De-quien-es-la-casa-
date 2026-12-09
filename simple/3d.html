@@ -32,7 +32,8 @@
   .ficha dt { color:var(--suave); } .ficha dd { margin:0; text-align:right; }
   .ficha .cerrar { position:absolute; top:6px; right:8px; border:0; background:none; font-size:18px; color:var(--suave); }
   .ficha .acciones { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
-  @media (max-width: 640px) { .panel { width:calc(100% - 24px); max-height:45%; } .ficha { top:auto; bottom:12px; left:12px; right:12px; width:auto; } }
+  .ficha { z-index:5; }
+  @media (max-width: 640px) { .panel { width:calc(100% - 24px); max-height:45%; } .ficha { top:auto; bottom:12px; left:12px; right:12px; width:auto; max-height:50%; overflow:auto; } }
 </style>
 </head>
 <body>
@@ -109,8 +110,8 @@ const TEXTURA = ['match', ['coalesce',['get','m'],''], 'C','mat-C', 'B','mat-B',
 const ESQUEMAS = {
   pisos: { titulo:'Pisos', expr:['step',['coalesce',['get','p'],1],'#f2e8cf',2,'#e9c46a',3,'#f4a261',5,'#e76f51',9,'#b5179e',16,'#7209b7',26,'#3a0ca3'],
            leyenda:[['1','#f2e8cf'],['2','#e9c46a'],['3-4','#f4a261'],['5-8','#e76f51'],['9-15','#b5179e'],['16-25','#7209b7'],['26 o más','#3a0ca3']] },
-  ano: { titulo:'Año', expr:['step',['coalesce',['get','a'],0],'#cfd8dc',1,'#7f3b08',1940,'#b35806',1960,'#e08214',1980,'#fdb863',1995,'#b2abd2',2010,'#8073ac',2020,'#542788'],
-         leyenda:[['sin dato','#cfd8dc'],['antes de 1940','#7f3b08'],['1940-1959','#b35806'],['1960-1979','#e08214'],['1980-1994','#fdb863'],['1995-2009','#b2abd2'],['2010-2019','#8073ac'],['2020 o después','#542788']] },
+  ano: { titulo:'Año', expr:['step',['coalesce',['get','a'],0],'#cfd8dc',1,'#5e1a8c',1900,'#c2185b',1930,'#e8590c',1950,'#f2c12e',1970,'#6abf4b',1990,'#1fa2a8',2010,'#2b5fd9'],
+         leyenda:[['antes de 1900','#5e1a8c'],['1900-1929','#c2185b'],['1930-1949','#e8590c'],['1950-1969','#f2c12e'],['1970-1989','#6abf4b'],['1990-2009','#1fa2a8'],['2010 o después','#2b5fd9'],['sin dato','#cfd8dc']] },
   destino: { titulo:'Destino', expr:['match',['coalesce',['get','d'],''],'H','#e9c46a','C','#e76f51','O','#2a9d8f','I','#6d597a','L','#8d99ae','E','#43aa8b','S','#f94144','Q','#90be6d','D','#4d908e','Z','#adb5bd','#cfd8dc'],
              leyenda:[['Habitacional','#e9c46a'],['Comercio','#e76f51'],['Oficina','#2a9d8f'],['Industria','#6d597a'],['Bodega','#8d99ae'],['Educación','#43aa8b'],['Salud','#f94144'],['Culto','#90be6d'],['Deporte','#4d908e'],['Estacionamiento','#adb5bd'],['Otro / sin dato','#cfd8dc']] },
   material: { titulo:'Material', textura:true,
@@ -124,6 +125,21 @@ const mapa = new maplibregl.Map({
   style: 'https://tiles.openfreemap.org/styles/positron',
   center:[-70.626,-33.494], zoom:15, pitch:55, bearing:-20, antialias:true, attributionControl:false });
 mapa.addControl(new maplibregl.NavigationControl({ visualizePitch:true }), 'bottom-right');
+const ubicar = new maplibregl.GeolocateControl({ positionOptions:{ enableHighAccuracy:true }, trackUserLocation:false,
+  showUserLocation:true, fitBoundsOptions:{ maxZoom:17 } });
+mapa.addControl(ubicar, 'bottom-right');
+ubicar.on('geolocate', async (ev) => {
+  const x = ev.coords.longitude, y = ev.coords.latitude;
+  const dentro = LISTA.filter((c) => c.caja && x >= c.caja[0] && x <= c.caja[2] && y >= c.caja[1] && y <= c.caja[3])
+    .sort((a, b) => (a.caja[2] - a.caja[0]) * (a.caja[3] - a.caja[1]) - (b.caja[2] - b.caja[0]) * (b.caja[3] - b.caja[1]));
+  if (dentro.length && dentro[0].codigo !== $('comuna').value) {
+    $('comuna').value = dentro[0].codigo;
+    await cargarComuna(dentro[0].codigo);
+    mapa.jumpTo({ center:[x, y], zoom:17, pitch:55 });
+  } else if (!dentro.length) {
+    $('estado').textContent = 'Tu ubicación está fuera de las comunas disponibles en 3D.';
+  }
+});
 mapa.addControl(new maplibregl.AttributionControl({ customAttribution:'Mapa base: OpenFreeMap · Catastro SII · Edificios: Overture Maps (ODbL: OpenStreetMap, Google, Microsoft) · Alturas: Google Open Buildings 2.5D (CC BY 4.0)' }));
 
 const $ = (id) => document.getElementById(id);
@@ -190,7 +206,7 @@ async function cargarComuna(codigo) {
   const satelite = datos.features.some((f) => f.properties.hf === 'g');
   $('aviso').style.display = hay.r ? 'none' : '';
   $('aviso').textContent = 'En esta comuna todavía no hay datos del SII por edificación (rol, año, destino, material): para eso hay que vectorizar los lotes con el plugin y cruzarlos.';
-  $('nota').innerHTML = (satelite ? 'Altura: medida por satélite (Google Open Buildings 2.5D, 2023; resolución efectiva de unos 4 m); los pisos son la altura dividida por 2,7 m.'
+  $('nota').innerHTML = (satelite ? 'Altura: número de pisos del SII × 2,7 m; donde el SII no lo informa, la altura medida por satélite (Google Open Buildings 2.5D, 2023; resolución efectiva de unos 4 m).'
                                   : 'Altura aproximada: 2,7 m por piso, con el número de pisos del catastro del SII (2.º semestre 2026).')
     + '<br>La forma de cada edificio viene de Overture Maps (OpenStreetMap, Google Open Buildings y Microsoft); donde no hay contorno, se dibuja un volumen estimado dentro del lote con la superficie construida. No es un levantamiento: sirve para conocer el parque edificado, no para medir.';
   colorear($('modo').value);
@@ -209,7 +225,7 @@ function mostrarFicha(p) {
   const pisos = p.p || 1;
   const html = `<h2>${p.r ? 'Rol ' + p.r : 'Edificación sin rol asociado'}</h2><dl>
     ${fila('Dirección', p.dir)}
-    ${fila(p.hf === 'g' ? 'Pisos (según la altura)' : (p.r ? 'Pisos' : 'Pisos (estimados)'), p.m === 'W' ? '' : pisos)}
+    ${fila(p.hf === 's' ? 'Pisos (SII)' : p.hf === 'g' ? 'Pisos (según la altura)' : (p.r ? 'Pisos' : 'Pisos (estimados)'), p.m === 'W' ? '' : pisos)}
     ${fila(p.hf === 'g' ? 'Altura medida (satélite)' : 'Altura estimada', p.m === 'W' ? '' : (p.h || pisos*ALTO_PISO).toFixed(1).replace('.',',') + ' m')}
     ${fila('Año', p.a)}
     ${fila('Destino', DES[p.d] || p.d)}
