@@ -310,6 +310,18 @@
     flex-shrink:0;
   }
   .layer-toggle .swatch.poligonos{ border-radius:2px; }
+  #tematico-modo{ width:100%; padding:0.3rem 0.4rem; font-size:0.85rem; border:1px solid var(--line); border-radius:3px; background:#fff; color:var(--ink); }
+  .tematico-leyenda{ display:flex; flex-direction:column; gap:1px; margin-top:0.45rem; }
+  .tematico-leyenda button, .tematico-leyenda .sin-dato{ display:flex; align-items:center; gap:0.45rem; width:100%; font:inherit; font-size:0.8rem;
+    color:var(--ink); background:none; border:1px solid transparent; border-radius:3px; padding:2px 4px; text-align:left; }
+  .tematico-leyenda button{ cursor:pointer; }
+  .tematico-leyenda button:hover{ background:#fff; }
+  .tematico-leyenda button.activo{ border-color:var(--clay); background:#fff; }
+  .tematico-leyenda button.apagado{ opacity:0.45; }
+  .tematico-leyenda i{ width:18px; height:13px; flex-shrink:0; border:1px solid rgba(0,0,0,.25); background-size:18px 18px; }
+  .tematico-leyenda .sin-dato i{ background:#d9d9d9; }
+  .tematico-leyenda .n{ margin-left:auto; color:#9a6f80; font-size:0.72rem; padding-left:0.4rem; }
+  .tematico-leyenda .nota{ font-size:0.72rem; color:#9a6f80; margin:0.3rem 0 0; }
   .opacity-row{
     display:flex;
     align-items:center;
@@ -764,6 +776,21 @@
         <span class="swatch" style="background:var(--clay);"></span>
         Mostrar avalúos
       </label>
+    </div>
+    <div class="layers-box" id="tematico-box">
+      <span class="layers-title">Colorear predios</span>
+      <select id="tematico-modo" aria-label="Colorear predios según">
+        <option value="">No colorear</option>
+        <option value="material">Material de construcción</option>
+        <option value="decada">Década de construcción</option>
+        <option value="m2">Superficie construida</option>
+        <option value="terreno">Superficie del terreno</option>
+        <option value="destino">Destino</option>
+        <option value="avaluo">Avalúo fiscal</option>
+        <option value="calidad">Calidad de la construcción</option>
+      </select>
+      <div class="layer-loading" id="tematico-estado" style="display:none;"></div>
+      <div class="tematico-leyenda" id="tematico-leyenda"></div>
     </div>
 
     <div class="layers-box">
@@ -2028,6 +2055,74 @@ document.getElementById('toggle-avaluos').addEventListener('change', (e) => {
   if (!e.target.checked) quitarEtiquetasAvaluo();
 });
 
+// ---- Catastro del SII por comuna (archivos propios del sitio, carpeta "catastro") ----
+// Preparados a partir del "Detalle catastral" que el SII publica cada semestre: por rol traen
+// avalúo, material, calidad y año de la construcción principal, m² construidos y el rol del
+// bien común. Con ellos el avalúo aparece al instante y sin consultar al SII. Si la comuna
+// no tiene archivo, todo sigue funcionando como antes (consultando al SII).
+const MATERIAL_SII = { A: 'Acero', B: 'Hormigón armado', C: 'Albañilería', E: 'Madera', F: 'Adobe', G: 'Perfiles metálicos',
+  K: 'Prefabricado', L: 'Madera laminada', GA: 'Galpón de acero', GB: 'Galpón de hormigón armado', GC: 'Galpón de albañilería',
+  GE: 'Galpón de madera', GL: 'Galpón de madera laminada', GF: 'Galpón de adobe', OA: 'Obra civil de acero',
+  OB: 'Obra civil de hormigón armado', OE: 'Obra civil de madera', SA: 'Silo de acero', SB: 'Silo de hormigón armado',
+  EA: 'Estanque de acero', EB: 'Estanque de hormigón armado', M: 'Marquesina', P: 'Pavimento', W: 'Piscina',
+  TA: 'Techumbre apoyada de acero', TE: 'Techumbre apoyada de madera', TL: 'Techumbre apoyada de madera laminada' };
+const catastroCache = {}; // código de comuna → promesa de { periodo, m } o null
+const catastroListo = {}; // código de comuna → datos ya cargados (o null)
+// Código de comuna sin ceros a la izquierda ("05301" y "5301" son el mismo archivo catastro/5301.json).
+function codigoCatastro(comuna) { const n = parseInt(comuna, 10); return isNaN(n) ? '' : String(n); }
+function cargarCatastro(comuna) {
+  comuna = codigoCatastro(comuna);
+  if (!comuna) return Promise.resolve(null);
+  if (!catastroCache[comuna]) {
+    catastroCache[comuna] = fetch('catastro/' + comuna + '.json')
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((d) => { catastroListo[comuna] = d && d.m ? d : null; return catastroListo[comuna]; });
+  }
+  return catastroCache[comuna];
+}
+// Datos de un rol si el catastro de su comuna ya está cargado: { avaluo, material, calidad, ano, m2, lineas, bienComun, periodo }
+function datoCatastro(comuna, rol) {
+  const d = catastroListo[codigoCatastro(comuna)];
+  if (!d) return null;
+  const { manzana, propiedad } = splitRol(String(rol || ''));
+  const r = d.m[String(parseInt(manzana, 10))] && d.m[String(parseInt(manzana, 10))][String(parseInt(propiedad, 10))];
+  if (!r) return null;
+  // Las posiciones se leen de d.campos (los archivos más nuevos agregan el destino antes del
+  // bien común; los más antiguos no traen terreno)
+  const campos = Array.isArray(d.campos) ? d.campos : [];
+  const pos = (n) => campos.indexOf(n);
+  const conTerreno = pos('terreno') >= 0;
+  const iBien = pos('bienComun') >= 0 ? pos('bienComun') : 6;
+  const bienComun = r[iBien] || 0;
+  const destinoCod = pos('destino') >= 0 ? (r[pos('destino')] || '') : '';
+  let terreno = conTerreno ? (r[pos('terreno')] || 0) : null, terrenoComun = false;
+  // Unidad de una copropiedad: su terreno es 0; se muestra el del bien común del edificio
+  if (conTerreno && !terreno && bienComun) {
+    const bc = d.m[String(parseInt(manzana, 10))][String(bienComun)];
+    if (bc && bc[pos('terreno')]) { terreno = bc[pos('terreno')]; terrenoComun = true; }
+  }
+  return { avaluo: r[0], material: r[1], calidad: r[2], ano: r[3], m2: r[4], lineas: r[5], terreno, terrenoComun, bienComun, destinoCod, periodo: d.periodo };
+}
+// Filas [etiqueta, valor] para mostrar: material, calidad, año y m²
+function filasCatastro(c) {
+  if (!c) return [];
+  const sem = String(c.periodo || '').split('-');
+  const filas = [];
+  if (c.material) filas.push(['Material', (MATERIAL_SII[c.material] || c.material) + (c.lineas > 1 ? ' (construcción principal de ' + c.lineas + ')' : '')]);
+  if (c.calidad) filas.push(['Calidad', c.calidad + ' (escala SII: 1 la mejor, 5 la más baja)']);
+  if (c.ano) filas.push(['Año', String(c.ano)]);
+  if (c.m2) filas.push(['Construido', c.m2.toLocaleString('es-CL') + ' m²']);
+  if (c.terreno) filas.push(['Terreno', c.terreno.toLocaleString('es-CL') + ' m²' + (c.terrenoComun ? ' (de toda la copropiedad)' : '')]);
+  if (filas.length && sem[0]) filas.push(['Fuente', 'Catastro SII, ' + (sem[1] === '1' ? '1.er' : '2.º') + ' semestre ' + sem[0]]);
+  return filas;
+}
+
+// Destino según el código del catastro (solo si la consulta al SII no trae la descripción)
+const DESTINO_SII = { A: 'Agrícola', B: 'Agroindustrial', C: 'Comercio', D: 'Deporte y recreación', E: 'Educación y cultura',
+  F: 'Forestal', G: 'Hotel, motel', H: 'Habitacional', I: 'Industria', L: 'Bodega y almacenaje', M: 'Minería',
+  O: 'Oficina', P: 'Administración pública y defensa', Q: 'Culto', S: 'Salud', T: 'Transporte y telecomunicaciones',
+  V: 'Otros no considerados', W: 'Sitio eriazo', Y: 'Gallineros, chancheras y otros', Z: 'Estacionamiento' };
+
 function showResult(data) {
   playClickSound();
   document.getElementById('rol-value').textContent = data.rol || '—';
@@ -2052,6 +2147,27 @@ function showResult(data) {
     row.innerHTML = `<dt>${label}</dt><dd>${value}</dd>`;
     details.appendChild(row);
   });
+
+  // Material, calidad, año, m² (y destino o avalúo si la consulta no los trae) desde el catastro del SII de la comuna.
+  // El catastro es solo de predios no agrícolas: un rol agrícola con el mismo número es otra propiedad.
+  const esAgricola = /AGR[IÍ]COLA/i.test(String(data.destinoDescripcion || ''));
+  if (data.comunaCodigo && data.rol && !esAgricola) {
+    cargarCatastro(data.comunaCodigo).then(() => {
+      if (document.getElementById('rol-value').textContent !== String(data.rol)) return; // ya se consultó otro punto
+      const c = datoCatastro(data.comunaCodigo, data.rol);
+      if (!c) return;
+      details.querySelectorAll('.fila-catastro').forEach((e) => e.remove());
+      const extra = [];
+      if (!String(data.destinoDescripcion || '').trim() && c.destinoCod) extra.push(['Destino', DESTINO_SII[c.destinoCod] || c.destinoCod]);
+      if (!(Number(data.valorTotal) > 0) && c.avaluo) extra.push(['Avalúo total', formatCLP(c.avaluo)]);
+      extra.concat(filasCatastro(c)).forEach(([et, v]) => {
+        const row = document.createElement('div');
+        row.className = 'fila-catastro';
+        row.innerHTML = `<dt>${escapeHtml(et)}</dt><dd>${escapeHtml(v)}</dd>`;
+        details.appendChild(row);
+      });
+    });
+  }
 
   document.getElementById('result').classList.add('visible');
 
@@ -2669,6 +2785,261 @@ document.addEventListener('click', (e) => {
     if (e.key === 'Escape' && modalOverlay.classList.contains('visible')) cerrarModalUnidades();
   });
 })();
+
+// ---- Colorear predios según el catastro del SII ----
+// Polígonos: planos oficiales del SII (repositorio «lotes», agrupados por manzana // 100, con índices de extensión).
+// Datos: carpeta catastro del sitio (predios no agrícolas). Los roles agrícolas del plano (lista "_a") no tienen datos.
+const LOTES_BASE = 'https://fabianalvaradodavid-cpu.github.io/lotes/';
+const ZOOM_TEMATICO = 16;
+function anilloDeLote(a) {
+  if (typeof a !== 'string') return a;
+  const v = a.split(','); const sal = []; let x = 0, y = 0;
+  for (let i = 0; i + 1 < v.length; i += 2) { x += +v[i]; y += +v[i + 1]; sal.push([y / 1e6, x / 1e6]); }
+  return sal;
+}
+
+// Texturas de material (las mismas del mapa 3D)
+function azarT(semilla) { let a = semilla; return () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; }; }
+function tonoT(c, d) { return 'rgb(' + c.map((v) => Math.max(0, Math.min(255, Math.round(v + d)))).join(',') + ')'; }
+function ruidoT(x, n, base, amp, r) { for (let i = 0; i < n * n; i++) { x.fillStyle = tonoT(base, (r() - .5) * amp); x.fillRect(i % n, Math.floor(i / n), 1, 1); } }
+const DIBUJOS_MAT = {
+  'mat-C': (x, n, r) => { x.fillStyle = '#e6d6c2'; x.fillRect(0, 0, n, n);
+    for (let f = 0; f < n / 8; f++) for (let k = -1; k < n / 16 + 1; k++) { x.fillStyle = tonoT([178, 70, 42], (r() - .5) * 36);
+      x.fillRect(k * 16 + (f % 2) * 8 + 1, f * 8 + 1, 14, 6); } },
+  'mat-B': (x, n, r) => { ruidoT(x, n, [160, 162, 160], 26, r); x.fillStyle = 'rgba(80,80,80,.35)';
+    x.fillRect(0, n / 2, n, 1); x.fillRect(n / 2, 0, 1, n);
+    [[8, 8], [40, 8], [8, 40], [40, 40], [24, 24], [56, 24], [24, 56], [56, 56]].forEach(([a, b]) => x.fillRect(a, b, 2, 2)); },
+  'mat-E': (x, n, r) => { for (let f = 0; f < n / 8; f++) { x.fillStyle = tonoT([128, 80, 42], (r() - .5) * 30);
+      x.fillRect(0, f * 8, n, 8); x.fillStyle = 'rgba(60,35,15,.75)'; x.fillRect(0, f * 8 + 7, n, 1);
+      x.fillStyle = 'rgba(80,48,20,.45)'; for (let k = 0; k < 3; k++) x.fillRect(Math.floor(r() * n), f * 8 + 2 + Math.floor(r() * 4), 8 + Math.floor(r() * 20), 1); } },
+  'mat-L': (x, n, r) => { for (let c = 0; c < n / 8; c++) { x.fillStyle = tonoT([206, 158, 96], (r() - .5) * 24);
+      x.fillRect(c * 8, 0, 8, n); x.fillStyle = 'rgba(140,95,45,.6)'; x.fillRect(c * 8 + 7, 0, 1, n); } },
+  'mat-F': (x, n, r) => { ruidoT(x, n, [204, 170, 118], 30, r); x.fillStyle = 'rgba(150,112,62,.8)';
+    for (let f = 0; f < n / 16; f++) { x.fillRect(0, f * 16 + 15, n, 2); for (let k = 0; k < 2; k++) x.fillRect((k * 32 + (f % 2) * 16) % n, f * 16, 2, 16); } },
+  'mat-A': (x, n) => { for (let c = 0; c < n; c++) { x.fillStyle = (c % 6 < 3) ? '#7f9db5' : '#4c6a82'; x.fillRect(c, 0, 1, n); } },
+  'mat-K': (x, n, r) => { ruidoT(x, n, [222, 214, 194], 10, r); x.fillStyle = '#a89f8a';
+    x.fillRect(0, 0, n, 2); x.fillRect(0, 0, 2, n); x.fillStyle = '#8f8775';
+    [[6, 6], [n - 8, 6], [6, n - 8], [n - 8, n - 8]].forEach(([a, b]) => x.fillRect(a, b, 2, 2)); },
+  'mat-G': (x, n) => { for (let c = 0; c < n; c++) { x.fillStyle = (c % 4 < 2) ? '#d5dde2' : '#a7b4bc'; x.fillRect(c, 0, 1, n); }
+    x.fillStyle = '#8d9aa2'; x.fillRect(0, n / 2, n, 1); },
+  'mat-W': (x, n) => { x.fillStyle = '#2f9fd4'; x.fillRect(0, 0, n, n); x.strokeStyle = 'rgba(200,240,255,.8)'; x.lineWidth = 2;
+    for (let f = 0; f < 4; f++) { x.beginPath(); for (let c = 0; c <= n; c++) { const y = f * 16 + 8 + Math.sin(c / n * Math.PI * 4) * 3; c ? x.lineTo(c, y) : x.moveTo(c, y); } x.stroke(); } },
+};
+const LIENZOS_MAT = {};
+for (const [nombre, dibujar] of Object.entries(DIBUJOS_MAT)) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  dibujar(c.getContext('2d'), 64, azarT(nombre.charCodeAt(4) * 97 + 13));
+  LIENZOS_MAT[nombre] = c;
+}
+function texturaDeMaterial(m) {
+  if (!m) return null;
+  if (['C', 'B', 'E', 'L', 'F', 'K', 'W'].includes(m)) return 'mat-' + m;
+  if (['A', 'G', 'OA'].includes(m)) return 'mat-A';
+  if (/^G[A-Z]$/.test(m)) return 'mat-G';
+  return 'otro';
+}
+
+// Paletas
+function mezclaColor(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const c = [16, 8, 0].map((s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t));
+  return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+function rampa(paradas, n) {
+  return Array.from({ length: n }, (_, i) => {
+    const t = n === 1 ? 0 : i / (n - 1) * (paradas.length - 1), k = Math.min(paradas.length - 2, Math.floor(t));
+    return mezclaColor(paradas[k], paradas[k + 1], t - k);
+  });
+}
+function porRangos(cortes, colores, etiquetas, valor) {
+  return {
+    cat: (c) => { const v = valor(c); if (v === null || v === undefined || isNaN(v)) return null; let i = 0; while (i < cortes.length && v >= cortes[i]) i++; return String(i); },
+    leyenda: etiquetas.map((t, i) => [String(i), t, colores[i]]),
+  };
+}
+const fmtMillones = (n) => (n >= 1e9 ? (n / 1e9).toLocaleString('es-CL') + ' mil millones' : (n / 1e6).toLocaleString('es-CL') + ' millones');
+const DECADAS = ['antes', ...Array.from({ length: 13 }, (_, i) => String(1900 + 10 * i))];
+const COL_DECADAS = rampa(['#5e1a8c', '#c2185b', '#e8590c', '#f2c12e', '#6abf4b', '#1fa2a8', '#2b5fd9'], DECADAS.length);
+const ESQUEMAS_T = {
+  material: { textura: true, cat: (c) => texturaDeMaterial(c.material),
+    leyenda: [['mat-C', 'Albañilería (ladrillo)'], ['mat-B', 'Hormigón armado'], ['mat-E', 'Madera'], ['mat-L', 'Madera laminada'],
+      ['mat-F', 'Adobe'], ['mat-A', 'Acero / perfiles metálicos'], ['mat-K', 'Prefabricado'], ['mat-G', 'Galpón'], ['mat-W', 'Piscina'],
+      ['otro', 'Otro (obras civiles, techumbres…)', '#9aa5ab']] },
+  decada: { cat: (c) => (c.ano > 0 ? (c.ano < 1900 ? 'antes' : String(Math.min(2020, Math.floor(c.ano / 10) * 10))) : null),
+    leyenda: DECADAS.map((d, i) => [d, d === 'antes' ? 'Antes de 1900' : d === '2020' ? '2020 en adelante' : d + '–' + (+d + 9), COL_DECADAS[i]]) },
+  m2: Object.assign({ titulo: 'Superficie construida' }, porRangos([1, 50, 100, 200, 500, 1000, 5000],
+    ['#f0f0f0', '#fff3b0', '#fed976', '#feb24c', '#fd8d3c', '#f03b20', '#bd0026', '#67000d'],
+    ['Sin construcción', 'Menos de 50 m²', '50–99 m²', '100–199 m²', '200–499 m²', '500–999 m²', '1.000–4.999 m²', '5.000 m² o más'], (c) => c.m2)),
+  terreno: porRangos([200, 500, 1000, 5000, 10000, 50000],
+    ['#edf8e9', '#c7e9c0', '#a1d99b', '#74c476', '#31a354', '#006d2c', '#00441b'],
+    ['Menos de 200 m²', '200–499 m²', '500–999 m²', '1.000–4.999 m²', '0,5–1 ha', '1–5 ha', '5 ha o más'], (c) => (c.terreno > 0 ? c.terreno : null)),
+  destino: { cat: (c) => (c.destino ? (['H', 'C', 'O', 'I', 'L', 'E', 'S', 'Q', 'D', 'Z', 'G', 'P', 'W'].includes(c.destino) ? c.destino : 'otro') : null),
+    leyenda: [['H', 'Habitacional', '#e9c46a'], ['C', 'Comercio', '#e76f51'], ['O', 'Oficina', '#2a9d8f'], ['I', 'Industria', '#6d597a'],
+      ['L', 'Bodega y almacenaje', '#8d99ae'], ['E', 'Educación y cultura', '#43aa8b'], ['S', 'Salud', '#f94144'], ['Q', 'Culto', '#90be6d'],
+      ['D', 'Deporte y recreación', '#4d908e'], ['Z', 'Estacionamiento', '#adb5bd'], ['G', 'Hotel, motel', '#f8961e'],
+      ['P', 'Administración pública', '#277da1'], ['W', 'Sitio eriazo', '#d8c99b'], ['otro', 'Otros destinos', '#b8a9c9']] },
+  avaluo: porRangos([20e6, 50e6, 100e6, 200e6, 500e6, 1e9],
+    rampa(['#f7fbff', '#9ecae1', '#3182bd', '#08306b'], 7),
+    ['Menos de $20 millones', '$20–50 millones', '$50–100 millones', '$100–200 millones', '$200–500 millones', '$500–1.000 millones', '$1.000 millones o más'],
+    (c) => (c.avaluo > 0 ? c.avaluo : null)),
+  calidad: { cat: (c) => (c.calidad >= 1 && c.calidad <= 5 ? String(c.calidad) : null),
+    leyenda: [['1', '1 (la mejor)', '#1a9850'], ['2', '2', '#91cf60'], ['3', '3', '#fee08b'], ['4', '4', '#fc8d59'], ['5', '5 (la más baja)', '#d73027']] },
+};
+
+// Datos del catastro para un lote (en copropiedad, se resumen las unidades cuyo bien común es este predio)
+function datosLote(cod, mz, pr) {
+  const d = catastroListo[codigoCatastro(cod)];
+  if (!d || !d.m[mz]) return null;
+  const campos = Array.isArray(d.campos) ? d.campos : [];
+  const P = (n) => campos.indexOf(n);
+  const iB = P('bienComun') >= 0 ? P('bienComun') : 6, iT = P('terreno'), iD = P('destino');
+  const desde = (x) => ({ avaluo: x[0], material: x[1], calidad: x[2], ano: x[3], m2: x[4], terreno: iT >= 0 ? x[iT] : null, destino: iD >= 0 ? x[iD] : '' });
+  const r = d.m[mz][pr];
+  if (r && r[1]) return desde(r);
+  if (!d._uc) d._uc = {};
+  if (!d._uc[mz]) {
+    const u = {};
+    for (const [p, x] of Object.entries(d.m[mz])) if (x[iB]) (u[x[iB]] = u[x[iB]] || []).push(x);
+    d._uc[mz] = u;
+  }
+  const unidades = d._uc[mz][pr];
+  if (!unidades || !unidades.length) return r ? desde(r) : null;
+  const peso = {}, suma = { avaluo: 0, m2: 0 };
+  const voto = (campo, v, w) => { if (!v) return; const k = campo + '|' + v; peso[k] = (peso[k] || 0) + w; };
+  for (const x of unidades) {
+    const u = desde(x), w = Math.max(1, u.m2 || 0);
+    suma.avaluo += u.avaluo || 0; suma.m2 += u.m2 || 0;
+    voto('material', u.material, w); voto('ano', u.ano, w); voto('calidad', u.calidad, w); voto('destino', u.destino, w);
+  }
+  const mejor = (campo) => { let k = null, m = -1; for (const [c, w] of Object.entries(peso)) if (c.startsWith(campo + '|') && w > m) { m = w; k = c.slice(campo.length + 1); } return k; };
+  const terreno = r && iT >= 0 ? r[iT] : Math.max(0, ...unidades.map((x) => (iT >= 0 ? x[iT] || 0 : 0)));
+  return { avaluo: suma.avaluo, m2: suma.m2, material: mejor('material'), ano: +mejor('ano') || 0, calidad: +mejor('calidad') || 0,
+    destino: mejor('destino') || '', terreno, unidades: unidades.length };
+}
+
+const rendererT = L.canvas({ padding: 0.3 });
+const capaT = L.layerGroup();
+const gruposT = new Map();   // "cod/grupo" → { polys, caja } (null mientras se carga)
+const patronesT = {};
+let modoT = '', soloT = null, pedidoT = 0;
+const indiceRaizT = fetch(LOTES_BASE + 'indice.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const indicesT = {};
+function indiceComunaT(cod) {
+  if (!indicesT[cod]) indicesT[cod] = fetch(LOTES_BASE + cod + '/indice.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return indicesT[cod];
+}
+function patronT(nombre) {
+  if (!patronesT[nombre]) {
+    const ctx = rendererT._ctx || document.createElement('canvas').getContext('2d');
+    const p = ctx.createPattern(LIENZOS_MAT[nombre], 'repeat');
+    if (p && p.setTransform && window.DOMMatrix) p.setTransform(new DOMMatrix([0.5, 0, 0, 0.5, 0, 0]));
+    patronesT[nombre] = p;
+  }
+  return patronesT[nombre];
+}
+function colorDeCategoria(e, cat) {
+  const f = e.leyenda.find((l) => l[0] === cat);
+  if (e.textura && LIENZOS_MAT[cat]) return patronT(cat);
+  return f ? f[2] : '#cccccc';
+}
+function estiloLoteT(p) {
+  const e = ESQUEMAS_T[modoT];
+  if (!e) return;
+  const q = p._dq;
+  const c = q.agricola ? null : datosLote(q.cod, q.mz, q.pr);
+  const cat = c ? e.cat(c) : null;
+  q.cat = cat;
+  const visible = soloT === null || soloT === cat;
+  if (!visible) p.setStyle({ fillColor: '#ffffff', fillOpacity: 0.04, opacity: 0.12 });
+  else if (cat === null) p.setStyle({ fillColor: '#d9d9d9', fillOpacity: 0.3, opacity: 0.4 });
+  else p.setStyle({ fillColor: colorDeCategoria(e, cat), fillOpacity: 0.85, opacity: 0.6 });
+}
+async function agregarGrupoT(cod, g, caja) {
+  const k = cod + '/' + g;
+  if (gruposT.has(k)) return;
+  gruposT.set(k, null);
+  const [d] = await Promise.all([
+    fetch(LOTES_BASE + k + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    cargarCatastro(cod)]);
+  if (!d) return;
+  const agricolas = new Set(d._a || []);
+  const polys = [];
+  for (const mz of Object.keys(d)) {
+    if (mz === '_a') continue;
+    for (const pr of Object.keys(d[mz])) {
+      const p = L.polygon(d[mz][pr].map(anilloDeLote), { renderer: rendererT, interactive: false, weight: 0.6, color: '#3b2a30',
+        opacity: 0.6, fill: true, fillColor: '#d9d9d9', fillOpacity: 0.3 });
+      p._dq = { cod, mz, pr, agricola: agricolas.has(mz + '-' + pr) };
+      polys.push(p);
+    }
+  }
+  gruposT.set(k, { polys, caja });
+  if (!modoT) return;
+  polys.forEach((p) => { capaT.addLayer(p); estiloLoteT(p); });
+}
+function estadoT(t) { const e = document.getElementById('tematico-estado'); if (e) { e.textContent = t; e.style.display = t ? '' : 'none'; } }
+function leyendaT() {
+  const caja = document.getElementById('tematico-leyenda');
+  const e = ESQUEMAS_T[modoT];
+  if (!e || map.getZoom() < ZOOM_TEMATICO) { caja.innerHTML = ''; return; }
+  const vista = map.getBounds(), cuenta = {};
+  let sinDato = 0;
+  for (const gr of gruposT.values()) if (gr) for (const p of gr.polys) {
+    if (!vista.intersects(p.getBounds())) continue;
+    if (p._dq.cat === null || p._dq.cat === undefined) sinDato++; else cuenta[p._dq.cat] = (cuenta[p._dq.cat] || 0) + 1;
+  }
+  const filas = e.leyenda.filter(([cat]) => cuenta[cat]).map(([cat, t, col]) => {
+    const fondo = e.textura && LIENZOS_MAT[cat] ? `background-image:url(${LIENZOS_MAT[cat].toDataURL()})` : `background:${col}`;
+    const clase = soloT === cat ? 'activo' : soloT !== null ? 'apagado' : '';
+    return `<button type="button" data-cat="${escapeHtml(cat)}" class="${clase}"><i style="${fondo}"></i>${escapeHtml(t)}<span class="n">${cuenta[cat].toLocaleString('es-CL')}</span></button>`;
+  });
+  if (sinDato) filas.push(`<div class="sin-dato"><i></i>Sin dato (agrícolas, sin catastro)<span class="n">${sinDato.toLocaleString('es-CL')}</span></div>`);
+  caja.innerHTML = filas.length ? filas.join('') + '<p class="nota">Toca una categoría para ver solo esos predios.</p>' : '';
+  caja.querySelectorAll('button[data-cat]').forEach((b) => {
+    b.onclick = () => { soloT = soloT === b.dataset.cat ? null : b.dataset.cat; reestilizarT(); };
+  });
+}
+function reestilizarT() {
+  for (const gr of gruposT.values()) if (gr) gr.polys.forEach(estiloLoteT);
+  leyendaT();
+}
+async function actualizarTematico() {
+  const yo = ++pedidoT;
+  if (!modoT) { capaT.clearLayers(); capaT.remove(); estadoT(''); leyendaT(); return; }
+  if (map.getZoom() < ZOOM_TEMATICO) { capaT.remove(); estadoT('Acércate más al mapa para ver los predios coloreados.'); leyendaT(); return; }
+  if (!map.hasLayer(capaT)) capaT.addTo(map);
+  const b = map.getBounds().pad(0.15);
+  const W = b.getWest(), S = b.getSouth(), E = b.getEast(), N = b.getNorth();
+  const corta = (c) => c && c[0] <= E && c[2] >= W && c[1] <= N && c[3] >= S;
+  const raiz = await indiceRaizT;
+  const pedidos = [];
+  for (const cod of Object.keys(raiz).filter((c) => corta(raiz[c]))) {
+    const ind = await indiceComunaT(cod);
+    if (!ind) continue;
+    for (const [g, caja] of Object.entries(ind)) if (corta(caja)) pedidos.push(agregarGrupoT(cod, g, caja));
+  }
+  if (pedidos.length) estadoT('Cargando predios y catastro…');
+  await Promise.all(pedidos);
+  if (yo !== pedidoT) return;
+  // Mostrar solo los grupos que tocan la vista; liberar los lejanos si hay muchos cargados
+  let total = 0;
+  for (const [k, gr] of gruposT) {
+    if (!gr) continue;
+    const dentro = corta(gr.caja);
+    gr.polys.forEach((p) => { if (dentro && !capaT.hasLayer(p)) { capaT.addLayer(p); estiloLoteT(p); } else if (!dentro && capaT.hasLayer(p)) capaT.removeLayer(p); });
+    total += gr.polys.length;
+  }
+  if (total > 60000) for (const [k, gr] of gruposT) if (gr && !corta(gr.caja)) gruposT.delete(k);
+  estadoT(Object.keys(raiz).length ? '' : 'No se pudieron cargar los contornos de los predios.');
+  leyendaT();
+}
+document.getElementById('tematico-modo').addEventListener('change', (ev) => {
+  modoT = ev.target.value; soloT = null;
+  if (modoT) reestilizarT();
+  actualizarTematico();
+});
+let esperaT = null;
+map.on('moveend', () => { if (!modoT) return; clearTimeout(esperaT); esperaT = setTimeout(actualizarTematico, 200); });
 </script>
 </body>
 </html>
