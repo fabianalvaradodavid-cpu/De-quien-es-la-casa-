@@ -2678,25 +2678,26 @@ function filasCatastro(c) {
 }
 
 // ---- Resaltar en el mapa el predio consultado ----
-// Usa los lotes vectorizados (con rol) publicados en ../lotes/<comuna>/<manzana // 100>.json. Si la comuna aún no
+// Usa los lotes con rol publicados en LOTES_BASE/<comuna>/<manzana // 100>.json. Si la comuna aún no
 // tiene lotes, o el rol no está, se marca su ubicación con un círculo. En copropiedad (unidades), se resalta el
 // lote del conjunto: el que contiene el punto consultado dentro de la misma manzana.
 let capaResalte = null;
 const lotesCache = {};
+// Contornos de lotes (planos oficiales del SII): repositorio aparte «lotes», publicado con GitHub Pages
+const LOTES_BASE = 'https://fabianalvaradodavid-cpu.github.io/lotes/';
 function lotesDe(codigo, mz) {
   const clave = codigo + '/' + Math.floor(Number(mz) / 100);
   if (!(clave in lotesCache)) {
-    lotesCache[clave] = fetch('../lotes/' + clave + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    lotesCache[clave] = fetch(LOTES_BASE + clave + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   }
   return lotesCache[clave];
 }
-function puntoEnAnillo(x, y, anillo) {
-  let dentro = false;
-  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
-    const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
-    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) dentro = !dentro;
-  }
-  return dentro;
+// Anillo del archivo de lotes: texto "x0,y0,dx1,dy1,…" en millonésimas de grado (o, en archivos antiguos, [[x,y],…])
+function anilloDe(a) {
+  if (typeof a !== 'string') return a;
+  const v = a.split(','); const sal = []; let x = 0, y = 0;
+  for (let i = 0; i + 1 < v.length; i += 2) { x += +v[i]; y += +v[i + 1]; sal.push([x / 1e6, y / 1e6]); }
+  return sal;
 }
 async function resaltarPredio(data) {
   if (capaResalte) { map.removeLayer(capaResalte); capaResalte = null; }
@@ -2713,11 +2714,11 @@ async function resaltarPredio(data) {
   const d = await lotesDe(data.comunaCodigo, mz);
   const m = d && d[mz];
   if (m) {
-    anillos = m[pr] || null;
+    anillos = m[pr] ? m[pr].map(anilloDe) : null;
     const t = (marker && marker.getLatLng()) || (lat ? { lat, lng } : null);
     if (!anillos && t) {   // unidad de copropiedad u otro: el lote de la manzana que contiene el punto tocado
       const p = [t.lng, t.lat];
-      const hallado = Object.values(m).find((lista) => lista.some((a) => puntoEnAnillo(p[0], p[1], a)));
+      const hallado = Object.values(m).map((lista) => lista.map(anilloDe)).find((lista) => lista.some((a) => puntoEnAnillo(p[0], p[1], a)));
       if (hallado) anillos = hallado;
     }
   }
