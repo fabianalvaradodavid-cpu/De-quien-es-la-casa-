@@ -306,7 +306,7 @@
   .tematico-leyenda button.activo{ border-color:var(--clay); background:#fff; }
   .tematico-leyenda button.apagado{ opacity:0.45; }
   .tematico-leyenda i{ width:18px; height:13px; flex-shrink:0; border:1px solid rgba(0,0,0,.25); background-size:18px 18px; }
-  .tematico-leyenda .sin-dato i{ background:#d9d9d9; }
+  .tematico-leyenda .sin-dato i{ background:rgba(255,255,255,.3); border-style:dashed; }
   .tematico-leyenda .n{ margin-left:auto; color:#6b7c8a; font-size:0.72rem; padding-left:0.4rem; }
   .tematico-leyenda .nota{ font-size:0.72rem; color:#6b7c8a; margin:0.3rem 0 0; }
   .opacity-row{
@@ -791,19 +791,6 @@
     <p><span class="largo">Clic en un punto del mapa para consultar el rol de esa propiedad ante el SII. Luego usa esos datos para abrir página de TGR para conocer al propietario.</span><span class="corto">Toca el mapa para ver el rol en el SII y luego el propietario en TGR.</span></p>
   </div>
   <nav class="accesos" aria-label="Otras secciones">
-  <a class="acceso-juego acceso-3d" href="3d.html">
-    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-      <rect x="1" y="1" width="28" height="28" rx="6" fill="#fff" fill-opacity="0.18"/>
-      <g fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round">
-        <path d="M6 22 L6 13 L11 10 L16 13 L16 22 Z"/><path d="M6 13 L11 16 L16 13"/><path d="M11 16 L11 25"/>
-        <path d="M16 22 L16 8 L20 5.5 L24.5 8 L24.5 22 L20 25 L16 22"/><path d="M16 8 L20 10.5 L24.5 8"/><path d="M20 10.5 L20 25"/>
-      </g>
-    </svg>
-    <span class="acceso-juego-textos">
-      <span class="acceso-juego-titulo"><span class="largo">Mapa 3D de edificios</span><span class="corto">Mapa 3D</span></span>
-      <span class="acceso-juego-bajada">Pisos, año y material de cada edificio</span>
-    </span>
-  </a>
   <a class="acceso-juego" href="../juego/">
     <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
       <rect x="1" y="1" width="28" height="28" rx="6" fill="#fff" fill-opacity="0.18"/>
@@ -4611,27 +4598,30 @@ function azarT(semilla) { let a = semilla; return () => { a = (a * 1664525 + 101
 function tonoT(c, d) { return 'rgb(' + c.map((v) => Math.max(0, Math.min(255, Math.round(v + d)))).join(',') + ')'; }
 function ruidoT(x, n, base, amp, r) { for (let i = 0; i < n * n; i++) { x.fillStyle = tonoT(base, (r() - .5) * amp); x.fillRect(i % n, Math.floor(i / n), 1, 1); } }
 const DIBUJOS_MAT = {
-  'mat-C': (x, n, r) => { x.fillStyle = '#e6d6c2'; x.fillRect(0, 0, n, n);
-    for (let f = 0; f < n / 8; f++) for (let k = -1; k < n / 16 + 1; k++) { x.fillStyle = tonoT([178, 70, 42], (r() - .5) * 36);
+  // Cada material con un tono propio y bien distinto, conservando su textura
+  'mat-C': (x, n, r) => { x.fillStyle = '#f7dcd4'; x.fillRect(0, 0, n, n);                                    // albañilería: ladrillo rojo
+    for (let f = 0; f < n / 8; f++) for (let k = -1; k < n / 16 + 1; k++) { x.fillStyle = tonoT([214, 40, 28], (r() - .5) * 36);
       x.fillRect(k * 16 + (f % 2) * 8 + 1, f * 8 + 1, 14, 6); } },
-  'mat-B': (x, n, r) => { ruidoT(x, n, [160, 162, 160], 26, r); x.fillStyle = 'rgba(80,80,80,.35)';
+  'mat-B': (x, n, r) => { ruidoT(x, n, [62, 110, 190], 26, r); x.fillStyle = 'rgba(15,35,80,.5)';          // hormigón: azul
     x.fillRect(0, n / 2, n, 1); x.fillRect(n / 2, 0, 1, n);
     [[8, 8], [40, 8], [8, 40], [40, 40], [24, 24], [56, 24], [24, 56], [56, 56]].forEach(([a, b]) => x.fillRect(a, b, 2, 2)); },
-  'mat-E': (x, n, r) => { for (let f = 0; f < n / 8; f++) { x.fillStyle = tonoT([128, 80, 42], (r() - .5) * 30);
-      x.fillRect(0, f * 8, n, 8); x.fillStyle = 'rgba(60,35,15,.75)'; x.fillRect(0, f * 8 + 7, n, 1);
-      x.fillStyle = 'rgba(80,48,20,.45)'; for (let k = 0; k < 3; k++) x.fillRect(Math.floor(r() * n), f * 8 + 2 + Math.floor(r() * 4), 8 + Math.floor(r() * 20), 1); } },
-  'mat-L': (x, n, r) => { for (let c = 0; c < n / 8; c++) { x.fillStyle = tonoT([206, 158, 96], (r() - .5) * 24);
-      x.fillRect(c * 8, 0, 8, n); x.fillStyle = 'rgba(140,95,45,.6)'; x.fillRect(c * 8 + 7, 0, 1, n); } },
-  'mat-F': (x, n, r) => { ruidoT(x, n, [204, 170, 118], 30, r); x.fillStyle = 'rgba(150,112,62,.8)';
+  'mat-E': (x, n, r) => { for (let f = 0; f < n / 8; f++) { x.fillStyle = tonoT([40, 135, 55], (r() - .5) * 30);   // madera: verde
+      x.fillRect(0, f * 8, n, 8); x.fillStyle = 'rgba(10,55,20,.8)'; x.fillRect(0, f * 8 + 7, n, 1);
+      x.fillStyle = 'rgba(15,70,25,.5)'; for (let k = 0; k < 3; k++) x.fillRect(Math.floor(r() * n), f * 8 + 2 + Math.floor(r() * 4), 8 + Math.floor(r() * 20), 1); } },
+  'mat-L': (x, n, r) => { for (let c = 0; c < n / 8; c++) { x.fillStyle = tonoT([160, 210, 60], (r() - .5) * 24);  // madera laminada: verde limón
+      x.fillRect(c * 8, 0, 8, n); x.fillStyle = 'rgba(85,130,20,.7)'; x.fillRect(c * 8 + 7, 0, 1, n); } },
+  'mat-F': (x, n, r) => { ruidoT(x, n, [240, 196, 55], 30, r); x.fillStyle = 'rgba(160,105,10,.85)';        // adobe: amarillo ocre
     for (let f = 0; f < n / 16; f++) { x.fillRect(0, f * 16 + 15, n, 2); for (let k = 0; k < 2; k++) x.fillRect((k * 32 + (f % 2) * 16) % n, f * 16, 2, 16); } },
-  'mat-A': (x, n) => { for (let c = 0; c < n; c++) { x.fillStyle = (c % 6 < 3) ? '#7f9db5' : '#4c6a82'; x.fillRect(c, 0, 1, n); } },
-  'mat-K': (x, n, r) => { ruidoT(x, n, [222, 214, 194], 10, r); x.fillStyle = '#a89f8a';
-    x.fillRect(0, 0, n, 2); x.fillRect(0, 0, 2, n); x.fillStyle = '#8f8775';
-    [[6, 6], [n - 8, 6], [6, n - 8], [n - 8, n - 8]].forEach(([a, b]) => x.fillRect(a, b, 2, 2)); },
-  'mat-G': (x, n) => { for (let c = 0; c < n; c++) { x.fillStyle = (c % 4 < 2) ? '#d5dde2' : '#a7b4bc'; x.fillRect(c, 0, 1, n); }
-    x.fillStyle = '#8d9aa2'; x.fillRect(0, n / 2, n, 1); },
-  'mat-W': (x, n) => { x.fillStyle = '#2f9fd4'; x.fillRect(0, 0, n, n); x.strokeStyle = 'rgba(200,240,255,.8)'; x.lineWidth = 2;
+  'mat-A': (x, n) => { for (let c = 0; c < n; c++) { x.fillStyle = (c % 6 < 3) ? '#a77fd6' : '#5e2f99'; x.fillRect(c, 0, 1, n); } },   // acero: violeta
+  'mat-K': (x, n, r) => { ruidoT(x, n, [245, 160, 205], 12, r); x.fillStyle = '#b8407e';                       // prefabricado: rosado
+    x.fillRect(0, 0, n, 2); x.fillRect(0, 0, 2, n);
+    [[6, 6], [n - 8, 6], [6, n - 8], [n - 8, n - 8]].forEach(([a, b]) => x.fillRect(a, b, 3, 3)); },
+  'mat-G': (x, n) => { for (let c = 0; c < n; c++) { x.fillStyle = (c % 4 < 2) ? '#ffad5c' : '#e5761a'; x.fillRect(c, 0, 1, n); }   // galpón: naranjo
+    x.fillStyle = '#a5520c'; x.fillRect(0, n / 2, n, 1); },
+  'mat-W': (x, n) => { x.fillStyle = '#3fd0ee'; x.fillRect(0, 0, n, n); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 2;   // piscina: celeste
     for (let f = 0; f < 4; f++) { x.beginPath(); for (let c = 0; c <= n; c++) { const y = f * 16 + 8 + Math.sin(c / n * Math.PI * 4) * 3; c ? x.lineTo(c, y) : x.moveTo(c, y); } x.stroke(); } },
+  'mat-O': (x, n) => { x.fillStyle = '#4b5258'; x.fillRect(0, 0, n, n); x.strokeStyle = '#c9cfd4'; x.lineWidth = 2;   // otros: gris oscuro rayado
+    for (let k = -n; k < n; k += 10) { x.beginPath(); x.moveTo(k, n); x.lineTo(k + n, 0); x.stroke(); } },
 };
 const LIENZOS_MAT = {};
 for (const [nombre, dibujar] of Object.entries(DIBUJOS_MAT)) {
@@ -4644,7 +4634,7 @@ function texturaDeMaterial(m) {
   if (['C', 'B', 'E', 'L', 'F', 'K', 'W'].includes(m)) return 'mat-' + m;
   if (['A', 'G', 'OA'].includes(m)) return 'mat-A';
   if (/^G[A-Z]$/.test(m)) return 'mat-G';
-  return 'otro';
+  return 'mat-O';
 }
 
 // Paletas
@@ -4672,14 +4662,14 @@ const ESQUEMAS_T = {
   material: { textura: true, cat: (c) => texturaDeMaterial(c.material),
     leyenda: [['mat-C', 'Albañilería (ladrillo)'], ['mat-B', 'Hormigón armado'], ['mat-E', 'Madera'], ['mat-L', 'Madera laminada'],
       ['mat-F', 'Adobe'], ['mat-A', 'Acero / perfiles metálicos'], ['mat-K', 'Prefabricado'], ['mat-G', 'Galpón'], ['mat-W', 'Piscina'],
-      ['otro', 'Otro (obras civiles, techumbres…)', '#9aa5ab']] },
+      ['mat-O', 'Otros (obras civiles, techumbres…)']] },
   decada: { cat: (c) => (c.ano > 0 ? (c.ano < 1900 ? 'antes' : String(Math.min(2020, Math.floor(c.ano / 10) * 10))) : null),
     leyenda: DECADAS.map((d, i) => [d, d === 'antes' ? 'Antes de 1900' : d === '2020' ? '2020 en adelante' : d + '–' + (+d + 9), COL_DECADAS[i]]) },
   m2: Object.assign({ titulo: 'Superficie construida' }, porRangos([1, 50, 100, 200, 500, 1000, 5000],
-    ['#f0f0f0', '#fff3b0', '#fed976', '#feb24c', '#fd8d3c', '#f03b20', '#bd0026', '#67000d'],
+    ['#d9d9d9', ...rampa(['#d7191c', '#fdae61', '#ffffbf', '#a6d96a', '#1a9641'], 7)],
     ['Sin construcción', 'Menos de 50 m²', '50–99 m²', '100–199 m²', '200–499 m²', '500–999 m²', '1.000–4.999 m²', '5.000 m² o más'], (c) => c.m2)),
   terreno: porRangos([200, 500, 1000, 5000, 10000, 50000],
-    ['#edf8e9', '#c7e9c0', '#a1d99b', '#74c476', '#31a354', '#006d2c', '#00441b'],
+    rampa(['#d7191c', '#fdae61', '#ffffbf', '#a6d96a', '#1a9641'], 7),
     ['Menos de 200 m²', '200–499 m²', '500–999 m²', '1.000–4.999 m²', '0,5–1 ha', '1–5 ha', '5 ha o más'], (c) => (c.terreno > 0 ? c.terreno : null)),
   destino: { cat: (c) => (c.destino ? (['H', 'C', 'O', 'I', 'L', 'E', 'S', 'Q', 'D', 'Z', 'G', 'P', 'W'].includes(c.destino) ? c.destino : 'otro') : null),
     leyenda: [['H', 'Habitacional', '#e9c46a'], ['C', 'Comercio', '#e76f51'], ['O', 'Oficina', '#2a9d8f'], ['I', 'Industria', '#6d597a'],
@@ -4687,7 +4677,7 @@ const ESQUEMAS_T = {
       ['D', 'Deporte y recreación', '#4d908e'], ['Z', 'Estacionamiento', '#adb5bd'], ['G', 'Hotel, motel', '#f8961e'],
       ['P', 'Administración pública', '#277da1'], ['W', 'Sitio eriazo', '#d8c99b'], ['otro', 'Otros destinos', '#b8a9c9']] },
   avaluo: porRangos([20e6, 50e6, 100e6, 200e6, 500e6, 1e9],
-    rampa(['#f7fbff', '#9ecae1', '#3182bd', '#08306b'], 7),
+    rampa(['#1b3a9e', '#2f7fc1', '#3fb5a8', '#9fd45a', '#ffe11a'], 7),
     ['Menos de $20 millones', '$20–50 millones', '$50–100 millones', '$100–200 millones', '$200–500 millones', '$500–1.000 millones', '$1.000 millones o más'],
     (c) => (c.avaluo > 0 ? c.avaluo : null)),
   calidad: { cat: (c) => (c.calidad >= 1 && c.calidad <= 5 ? String(c.calidad) : null),
@@ -4759,7 +4749,7 @@ function estiloLoteT(p) {
   q.cat = cat;
   const visible = soloT === null || soloT === cat;
   if (!visible) p.setStyle({ fillColor: '#ffffff', fillOpacity: 0.04, opacity: 0.12 });
-  else if (cat === null) p.setStyle({ fillColor: '#d9d9d9', fillOpacity: 0.3, opacity: 0.4 });
+  else if (cat === null) p.setStyle({ fillColor: '#ffffff', fillOpacity: 0.12, opacity: 0.35 });
   else p.setStyle({ fillColor: colorDeCategoria(e, cat), fillOpacity: 0.85, opacity: 0.6 });
 }
 async function agregarGrupoT(cod, g, caja) {
@@ -4776,7 +4766,7 @@ async function agregarGrupoT(cod, g, caja) {
     if (mz === '_a') continue;
     for (const pr of Object.keys(d[mz])) {
       const p = L.polygon(d[mz][pr].map(anilloDeLote), { renderer: rendererT, interactive: false, weight: 0.6, color: '#3b2a30',
-        opacity: 0.6, fill: true, fillColor: '#d9d9d9', fillOpacity: 0.3 });
+        opacity: 0.6, fill: true, fillColor: '#ffffff', fillOpacity: 0.12 });
       p._dq = { cod, mz, pr, agricola: agricolas.has(mz + '-' + pr) };
       polys.push(p);
     }
