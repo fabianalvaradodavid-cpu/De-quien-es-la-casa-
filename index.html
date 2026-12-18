@@ -2790,7 +2790,7 @@ document.addEventListener('click', (e) => {
 // Polígonos: planos oficiales del SII (repositorio «lotes», agrupados por manzana // 100, con índices de extensión).
 // Datos: carpeta catastro del sitio (predios no agrícolas). Los roles agrícolas del plano (lista "_a") no tienen datos.
 const LOTES_BASE = 'https://fabianalvaradodavid-cpu.github.io/lotes/';
-const ZOOM_TEMATICO = 16;
+const ZOOM_TEMATICO = 15;
 function anilloDeLote(a) {
   if (typeof a !== 'string') return a;
   const v = a.split(','); const sal = []; let x = 0, y = 0;
