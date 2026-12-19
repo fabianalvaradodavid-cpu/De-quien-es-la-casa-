@@ -2194,7 +2194,7 @@ function showResult(data) {
   const unidadesBtn = document.getElementById('ver-unidades-btn');
   if (esUnidadDeCopropiedad(propiedad)) {
     unidadesBtn.style.display = '';
-    unidadesBtn.onclick = () => abrirModalUnidades(data.comunaCodigo, data.nombreComuna || data.comunaNombre, data.direccion, manzana);
+    unidadesBtn.onclick = () => abrirModalUnidades(data.comunaCodigo, data.nombreComuna || data.comunaNombre, data.direccion, manzana, propiedad);
   } else {
     unidadesBtn.style.display = 'none';
   }
@@ -2262,7 +2262,30 @@ function separarCalleYNumero(texto) {
   return { calle: m[1].trim(), numero: m[2].trim() };
 }
 
-async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, manzana) {
+// Unidades de una copropiedad según los planos oficiales del SII (archivo de puntos, 2.º semestre 2026): cada unidad
+// trae el rol de su bien común, aunque esté inscrita en otra manzana. Publicado en el repositorio «lotes»:
+// <comuna>/u<manzana del bien común // 100>.json = {"mz-pr": [[manzana, predio, dirección, destino, avalúo], …]}.
+const DESTINO_UNIDAD = { A: 'Agrícola', B: 'Agroindustrial', C: 'Comercio', D: 'Deporte y recreación', E: 'Educación y cultura',
+  F: 'Forestal', G: 'Hotel, motel', H: 'Habitacional', I: 'Industria', L: 'Bodega y almacenaje', M: 'Minería', O: 'Oficina',
+  P: 'Administración pública y defensa', Q: 'Culto', S: 'Salud', T: 'Transporte y telecomunicaciones', V: 'Otros no considerados',
+  W: 'Sitio eriazo', Y: 'Gallineros, chancheras y otros', Z: 'Estacionamiento' };
+const unidadesCache = {};
+async function unidadesOficiales(comunaCodigo, manzana, predio) {
+  const mz = parseInt(manzana, 10), pr = parseInt(predio, 10);
+  if (!comunaCodigo || !(mz >= 0) || !(pr > 0)) return null;
+  const clave = String(parseInt(comunaCodigo, 10)) + '/u' + Math.floor(mz / 100);
+  if (!(clave in unidadesCache)) {
+    unidadesCache[clave] = fetch('https://fabianalvaradodavid-cpu.github.io/lotes/' + clave + '.json')
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+  const d = await unidadesCache[clave];
+  const lista = d && d[mz + '-' + pr];
+  if (!lista || !lista.length) return null;
+  return lista.map(([m, p, dir, des, av]) => ({ rol: m + '-' + p, manzana: m, predio: p, direccion: dir,
+    destinoDescripcion: DESTINO_UNIDAD[des] || des, valorTotal: av }));
+}
+
+async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, manzana, predioBienComun) {
   document.getElementById('modal-title').textContent = 'Unidades en esta dirección';
   const body = document.getElementById('modal-body');
   modalOverlay.classList.add('visible');
@@ -2309,10 +2332,10 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
     }
   }
 
-  function renderUnidades(todas) {
-    // Solo interesan los roles de la misma manzana que el rol clicado
-    // (ej.: si el rol es 6510-90001, solo los que empiezan con 6510).
-    const unidades = todas.filter((u) => {
+  function renderUnidades(todas, sinFiltrarManzana) {
+    // Búsqueda por calle: solo interesan los roles de la misma manzana que el rol clicado
+    // (ej.: si el rol es 6510-90001, solo los que empiezan con 6510). La lista oficial ya viene completa.
+    const unidades = sinFiltrarManzana ? todas : todas.filter((u) => {
       const m = u.rol ? splitRol(String(u.rol)).manzana : String(u.manzana == null ? '' : u.manzana).trim();
       return m === String(manzana);
     });
@@ -2320,7 +2343,7 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
       resultsEl.innerHTML = `<p class="modal-error">No se encontraron unidades de la manzana ${escapeHtml(manzana)} para esa búsqueda.</p>`;
       return;
     }
-    const ordenadas = unidades.slice().sort((a, b) => (a.predio || 0) - (b.predio || 0));
+    const ordenadas = unidades.slice().sort((a, b) => (Number(a.manzana) || 0) - (Number(b.manzana) || 0) || (a.predio || 0) - (b.predio || 0));
     const ul = document.createElement('ul');
     ul.className = 'unit-list';
 
@@ -2427,10 +2450,29 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
     resultsEl.appendChild(nota);
   }
 
-  buscarBtn.addEventListener('click', ejecutarBusqueda);
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ejecutarBusqueda(); });
+  let oficiales = null;
+  function filtrarOficiales() {
+    const q = normNombre(input.value || '');
+    const partes = q.split(/\s+/).filter(Boolean);
+    const lista = partes.length ? oficiales.filter((u) => { const t = normNombre(u.direccion + ' ' + u.rol); return partes.every((x) => t.includes(x)); }) : oficiales;
+    if (!lista.length) { resultsEl.innerHTML = '<p class="modal-error">Ninguna unidad coincide con ese texto.</p>'; return; }
+    renderUnidades(lista, true);
+  }
+  buscarBtn.addEventListener('click', () => (oficiales ? filtrarOficiales() : ejecutarBusqueda()));
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') (oficiales ? filtrarOficiales() : ejecutarBusqueda()); });
 
-  ejecutarBusqueda(); // búsqueda automática al abrir, con la dirección del clic
+  resultsEl.innerHTML = '<p class="modal-loading">Buscando…</p>';
+  oficiales = await unidadesOficiales(comunaCodigo, manzana, predioBienComun);
+  if (oficiales) {
+    document.getElementById('modal-title').textContent = 'Unidades del conjunto (' + manzana + '-' + parseInt(predioBienComun, 10) + ')';
+    body.querySelector('label[for="filtro-direccion"]').textContent = 'Filtrar (calle, número, depto., bodega…)';
+    input.value = '';
+    input.placeholder = 'Ej.: DP 1701  o  BX';
+    body.querySelector('.filter-hint').textContent = 'Lista oficial del SII (planos del 2.º semestre 2026): todas las unidades cuyo bien común es este rol, aunque estén inscritas en otra manzana.';
+    renderUnidades(oficiales, true);
+  } else {
+    ejecutarBusqueda(); // búsqueda automática al abrir, con la dirección del clic
+  }
 }
 
 // Confirmado capturando el request real del sitio oficial del SII (buscador por
