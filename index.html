@@ -321,6 +321,7 @@
   .tematico-leyenda i{ width:18px; height:13px; flex-shrink:0; border:1px solid rgba(0,0,0,.25); background-size:18px 18px; }
   .tematico-leyenda .sin-dato i{ background:rgba(255,255,255,.3); border-style:dashed; }
   .tematico-leyenda .n{ margin-left:auto; color:#9a6f80; font-size:0.72rem; padding-left:0.4rem; }
+  .nota-venta{ font-size:0.75rem; opacity:0.75; }
   .tematico-leyenda .nota{ font-size:0.72rem; color:#9a6f80; margin:0.3rem 0 0; }
   .opacity-row{
     display:flex;
@@ -788,6 +789,9 @@
         <option value="destino">Destino</option>
         <option value="avaluo">Avalúo fiscal</option>
         <option value="calidad">Calidad de la construcción</option>
+        <option value="venta_ano">Año de la última venta</option>
+        <option value="venta_ufm2">Precio de la última venta (UF/m² construido)</option>
+        <option value="venta_n">Cantidad de ventas desde 2010</option>
       </select>
       <div class="layer-loading" id="tematico-estado" style="display:none;"></div>
       <div class="tematico-leyenda" id="tematico-leyenda"></div>
@@ -2123,6 +2127,55 @@ const DESTINO_SII = { A: 'Agrícola', B: 'Agroindustrial', C: 'Comercio', D: 'De
   O: 'Oficina', P: 'Administración pública y defensa', Q: 'Culto', S: 'Salud', T: 'Transporte y telecomunicaciones',
   V: 'Otros no considerados', W: 'Sitio eriazo', Y: 'Gallineros, chancheras y otros', Z: 'Estacionamiento' };
 
+// ---- Ventas (transferencias) del SII: Formulario 2890, publicado por comuna en el repositorio «lotes» ----
+// <comuna>/v<manzana // 100>.json = {"mz": {"pr": [[AAAAMMDD, pesos(, uf)], …]}}, de la más antigua a la más reciente.
+const VENTAS_BASE = 'https://fabianalvaradodavid-cpu.github.io/lotes/';
+// UF del primer día de cada mes desde enero de 1990 (mindicador.cl), para pasar montos en pesos a UF
+const UF_DESDE = 1990, UF_MES = [5435,5544,5673,5726,5831,5946,6039,6162,6274,6394,6660,6929,7045,7088,7117,7131,7195,7314,7482,7632,7770,7874,7975,8171,8289,8382,8474,8462,8492,8590,8688,8759,8846,8962,9148,9297,9428,9469,9485,9518,9570,9685,9826,9902,9988,10167,10315,10543,10624,10642,10723,10778,10873,10945,11072,11154,11218,11326,11401,11466,11535,11579,11638,11701,11767,11838,11909,11990,12083,12249,12356,12447,12483,12514,12551,12608,12689,12807,12915,12981,13023,13071,13134,13218,13282,13335,13397,13495,13553,13594,13624,13652,13720,13781,13888,14042,14097,14111,14186,14203,14241,14299,14335,14374,14428,14475,14540,14644,14686,14744,14731,14730,14798,14866,14892,14907,14922,14948,14978,15030,15068,15109,15143,15219,15320,15406,15448,15479,15499,15537,15618,15711,15771,15795,15833,15812,15857,15937,16004,16033,16014,16099,16217,16258,16263,16226,16202,16198,16257,16327,16356,16348,16392,16457,16572,16716,16744,16690,16684,16788,16970,17012,16957,16939,16927,16947,16981,16965,16918,16868,16830,16821,16870,16938,17018,17091,17134,17193,17224,17266,17319,17281,17226,17198,17269,17412,17491,17557,17653,17719,17865,17976,17974,17924,17923,17915,17989,18098,18153,18243,18339,18403,18418,18377,18335,18339,18383,18372,18416,18518,18628,18782,18979,19186,19399,19496,19628,19741,19766,19825,19962,20064,20261,20551,20798,20995,21216,21417,21452,21255,21068,20957,20997,20988,20931,20961,20915,20832,20964,21018,20939,20866,20924,21001,21032,21116,21205,21228,21322,21339,21397,21435,21456,21478,21529,21580,21717,21812,21893,21949,21976,22014,22108,22217,22296,22413,22464,22536,22593,22622,22627,22577,22559,22593,22739,22886,22837,22808,22840,22870,22943,22882,22853,22954,23041,23093,23191,23237,23313,23440,23510,23611,23780,23936,24026,24063,24105,24170,24333,24562,24627,24554,24546,24626,24760,24910,24985,25091,25197,25353,25494,25602,25629,25629,25722,25815,25910,25996,26054,26145,26211,26224,26263,26315,26349,26317,26397,26474,26565,26633,26666,26594,26606,26659,26633,26736,26799,26826,26928,26967,27006,27081,27161,27203,27291,27359,27435,27536,27566,27545,27558,27566,27667,27765,27909,27953,27995,28050,28065,28230,28311,28339,28470,28601,28694,28717,28695,28667,28680,28709,28844,29037,29069,29127,29295,29397,29498,29617,29713,29759,29943,30092,30392,30776,30997,31221,31553,31731,32197,32694,33100,33427,33852,34272,34610,34818,35122,35291,35520,35574,35852,36036,36091,36047,36135,36199,36396,36569,36798,36727,36865,37101,37267,37445,37576,37578,37763,37914,37973,38261,38419,38382,38663,38899,39082,39192,39270,39174,39394,39486,39603,39644,39732,39704,39796,39842,40134,40628,40823,40845,40875,41065,41253,41447];
+const VENTA_MIN_UF = 50;   // por debajo: herencias, aportes, donaciones o montos simbólicos (no se usan para precios)
+const ventasCache = {}, ventasListo = {};
+function claveVentas(cod, grupo) { return String(parseInt(cod, 10)) + '/v' + grupo; }
+function cargarVentasGrupo(cod, grupo) {
+  const k = claveVentas(cod, grupo);
+  if (!(k in ventasCache)) {
+    ventasCache[k] = fetch(VENTAS_BASE + k + '.json').then((r) => (r.ok ? r.json() : {})).catch(() => null)
+      .then((d) => { if (d) ventasListo[k] = d; return d; });
+  }
+  return ventasCache[k];
+}
+function ventasSync(cod, mz, pr) {
+  const d = ventasListo[claveVentas(cod, Math.floor(Number(mz) / 100))];
+  if (!d) return undefined;               // aún no cargado
+  const m = d[String(Number(mz))];
+  return (m && m[String(Number(pr))]) || [];
+}
+async function ventasDe(cod, mz, pr) {
+  await cargarVentasGrupo(cod, Math.floor(Number(mz) / 100));
+  return ventasSync(cod, mz, pr) || [];
+}
+function ufDeVenta(v) {
+  if (v[2]) return v[2];
+  if (!v[1]) return null;
+  const a = Math.floor(v[0] / 10000), m = Math.floor(v[0] / 100) % 100;
+  const i = Math.max(0, Math.min(UF_MES.length - 1, (a - UF_DESDE) * 12 + m - 1));
+  return v[1] / UF_MES[i];
+}
+function fechaVenta(v) { const s = String(v[0]); return s.slice(6, 8) + '-' + s.slice(4, 6) + '-' + s.slice(0, 4); }
+function textoUF(u) { return u.toLocaleString('es-CL', { maximumFractionDigits: u < 100 ? 1 : 0 }) + ' UF'; }
+function textoVenta(v) {
+  const u = ufDeVenta(v);
+  const monto = v[1] ? formatCLP(v[1]) : (u ? textoUF(u) : 'monto no informado');
+  return fechaVenta(v) + ' · ' + monto + (v[1] && u ? ' (' + textoUF(u) + ')' : '');
+}
+function esVentaValida(v) { const u = ufDeVenta(v); return u !== null && u >= VENTA_MIN_UF; }
+// Resumen de las ventas de un rol: año y monto en UF de la última venta válida, y cuántas hubo desde 2010
+function resumenVentas(lista) {
+  if (!lista) return null;
+  const validas = lista.filter(esVentaValida);
+  const ult = validas.length ? validas[validas.length - 1] : null;
+  return { ano: ult ? Math.floor(ult[0] / 10000) : null, uf: ult ? ufDeVenta(ult) : null, desde2010: validas.filter((v) => v[0] >= 20100101).length };
+}
+
 function showResult(data) {
   playClickSound();
   document.getElementById('rol-value').textContent = data.rol || '—';
@@ -2166,6 +2219,24 @@ function showResult(data) {
         row.innerHTML = `<dt>${escapeHtml(et)}</dt><dd>${escapeHtml(v)}</dd>`;
         details.appendChild(row);
       });
+    });
+  }
+
+  // Últimas ventas inscritas de este rol (Formulario 2890 del SII)
+  if (data.comunaCodigo && data.rol) {
+    const rv = splitRol(String(data.rol));
+    ventasDe(data.comunaCodigo, rv.manzana, rv.propiedad).then((lista) => {
+      if (document.getElementById('rol-value').textContent !== String(data.rol)) return; // ya se consultó otro punto
+      const det = document.getElementById('details');
+      det.querySelectorAll('.fila-venta').forEach((e) => e.remove());
+      if (!lista.length) return;
+      const ult = lista.slice(-5).reverse();
+      const row = document.createElement('div');
+      row.className = 'fila-venta';
+      row.innerHTML = `<dt>Últimas ventas</dt><dd>${ult.map((v) => escapeHtml(textoVenta(v))).join('<br>')}` +
+        (lista.length > 5 ? `<br><span class="nota-venta">${lista.length} transferencias inscritas desde ${String(lista[0][0]).slice(0, 4)}</span>` : '') +
+        `<br><span class="nota-venta">Monto declarado en la escritura (SII, formulario 2890)</span></dd>`;
+      det.appendChild(row);
     });
   }
 
@@ -2378,8 +2449,13 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
       details.innerHTML = `
         <div><span>Destino:</span><span class="unit-destino">${escapeHtml(destino || '—')}</span></div>
         <div><span>Avalúo total:</span><span class="unit-avaluo">${escapeHtml(formatCLP(avaluo) || '—')}</span></div>
+        <div><span>Última venta:</span><span class="unit-venta">${mz && pr ? 'Consultando…' : '—'}</span></div>
       `;
       li.appendChild(details);
+      if (mz && pr) ventasDe(comunaCodigo, mz, pr).then((l) => {
+        const el = details.querySelector('.unit-venta');
+        if (el) el.textContent = l.length ? textoVenta(l[l.length - 1]) + (l.length > 1 ? ' · ' + l.length + ' ventas inscritas' : '') : 'Sin ventas inscritas';
+      });
       // La búsqueda por dirección no trae el avalúo de cada unidad: se pide aparte
       // (getPredioNacional) la primera vez que se abre "Ver".
       let avaluoPedido = !!avaluo;
@@ -2927,39 +3003,78 @@ const ESQUEMAS_T = {
     rampa(['#1b3a9e', '#2f7fc1', '#3fb5a8', '#9fd45a', '#ffe11a'], 7),
     ['Menos de $20 millones', '$20–50 millones', '$50–100 millones', '$100–200 millones', '$200–500 millones', '$500–1.000 millones', '$1.000 millones o más'],
     (c) => (c.avaluo > 0 ? c.avaluo : null)),
+  venta_ano: porRangos([2000, 2005, 2010, 2015, 2020, 2023, 2025],
+    rampa(['#3f007d', '#807dba', '#bcbddc', '#fdd49e', '#fc8d59', '#d7301f'], 8),
+    ['Antes de 2000', '2000–2004', '2005–2009', '2010–2014', '2015–2019', '2020–2022', '2023–2024', '2025–2026'], (c) => c.ventaAno),
+  venta_ufm2: porRangos([20, 40, 60, 80, 100, 150], rampa(['#1b3a9e', '#2f7fc1', '#3fb5a8', '#9fd45a', '#ffe11a'], 7),
+    ['Menos de 20 UF/m²', '20–39 UF/m²', '40–59 UF/m²', '60–79 UF/m²', '80–99 UF/m²', '100–149 UF/m²', '150 UF/m² o más'], (c) => c.ufm2),
+  venta_n: { cat: (c) => (c.ventas10 === undefined || c.ventas10 === null ? null : String(Math.min(5, c.ventas10))),
+    leyenda: [['0', 'Ninguna desde 2010', '#f2f0f7'], ['1', '1 venta', '#cbc9e2'], ['2', '2 ventas', '#9e9ac8'], ['3', '3 ventas', '#756bb1'],
+      ['4', '4 ventas', '#54278f'], ['5', '5 o más', '#2d004b']] },
   calidad: { cat: (c) => (c.calidad >= 1 && c.calidad <= 5 ? String(c.calidad) : null),
     leyenda: [['1', '1 (la mejor)', '#1a9850'], ['2', '2', '#91cf60'], ['3', '3', '#fee08b'], ['4', '4', '#fc8d59'], ['5', '5 (la más baja)', '#d73027']] },
 };
 
-// Datos del catastro para un lote (en copropiedad, se resumen las unidades cuyo bien común es este predio)
+function mediana(a) { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; }
+// Datos de un lote: catastro (en copropiedad, resumen de las unidades cuyo bien común es este predio) y ventas
 function datosLote(cod, mz, pr) {
   const d = catastroListo[codigoCatastro(cod)];
-  if (!d || !d.m[mz]) return null;
-  const campos = Array.isArray(d.campos) ? d.campos : [];
-  const P = (n) => campos.indexOf(n);
-  const iB = P('bienComun') >= 0 ? P('bienComun') : 6, iT = P('terreno'), iD = P('destino');
-  const desde = (x) => ({ avaluo: x[0], material: x[1], calidad: x[2], ano: x[3], m2: x[4], terreno: iT >= 0 ? x[iT] : null, destino: iD >= 0 ? x[iD] : '' });
-  const r = d.m[mz][pr];
-  if (r && r[1]) return desde(r);
-  if (!d._uc) d._uc = {};
-  if (!d._uc[mz]) {
-    const u = {};
-    for (const [p, x] of Object.entries(d.m[mz])) if (x[iB]) (u[x[iB]] = u[x[iB]] || []).push(x);
-    d._uc[mz] = u;
+  let base = null, unidades = null;
+  if (d && d.m[mz]) {
+    const campos = Array.isArray(d.campos) ? d.campos : [];
+    const P = (n) => campos.indexOf(n);
+    const iB = P('bienComun') >= 0 ? P('bienComun') : 6, iT = P('terreno'), iD = P('destino');
+    const desde = (x) => ({ avaluo: x[0], material: x[1], calidad: x[2], ano: x[3], m2: x[4], terreno: iT >= 0 ? x[iT] : null, destino: iD >= 0 ? x[iD] : '' });
+    const r = d.m[mz][pr];
+    if (r && r[1]) base = desde(r);
+    else {
+      if (!d._uc) d._uc = {};
+      if (!d._uc[mz]) {
+        const u = {};
+        for (const [p, x] of Object.entries(d.m[mz])) if (x[iB]) (u[x[iB]] = u[x[iB]] || []).push([p, x]);
+        d._uc[mz] = u;
+      }
+      unidades = d._uc[mz][pr] || null;
+      if (unidades && unidades.length) {
+        const peso = {}, suma = { avaluo: 0, m2: 0 };
+        const voto = (campo, v, w) => { if (!v) return; const k = campo + '|' + v; peso[k] = (peso[k] || 0) + w; };
+        for (const [, x] of unidades) {
+          const u = desde(x), w = Math.max(1, u.m2 || 0);
+          suma.avaluo += u.avaluo || 0; suma.m2 += u.m2 || 0;
+          voto('material', u.material, w); voto('ano', u.ano, w); voto('calidad', u.calidad, w); voto('destino', u.destino, w);
+        }
+        const mejor = (campo) => { let k = null, m = -1; for (const [c, w] of Object.entries(peso)) if (c.startsWith(campo + '|') && w > m) { m = w; k = c.slice(campo.length + 1); } return k; };
+        const terreno = r && iT >= 0 ? r[iT] : Math.max(0, ...unidades.map(([, x]) => (iT >= 0 ? x[iT] || 0 : 0)));
+        base = { avaluo: suma.avaluo, m2: suma.m2, material: mejor('material'), ano: +mejor('ano') || 0, calidad: +mejor('calidad') || 0,
+          destino: mejor('destino') || '', terreno, unidades: unidades.length };
+      } else if (r) base = desde(r);
+    }
   }
-  const unidades = d._uc[mz][pr];
-  if (!unidades || !unidades.length) return r ? desde(r) : null;
-  const peso = {}, suma = { avaluo: 0, m2: 0 };
-  const voto = (campo, v, w) => { if (!v) return; const k = campo + '|' + v; peso[k] = (peso[k] || 0) + w; };
-  for (const x of unidades) {
-    const u = desde(x), w = Math.max(1, u.m2 || 0);
-    suma.avaluo += u.avaluo || 0; suma.m2 += u.m2 || 0;
-    voto('material', u.material, w); voto('ano', u.ano, w); voto('calidad', u.calidad, w); voto('destino', u.destino, w);
+  // Ventas: en copropiedad, la última venta de cualquier unidad, la mediana de UF/m² y de ventas por unidad
+  const vs = ventasSync(cod, mz, pr);
+  if (vs !== undefined) {
+    base = base || {};
+    const enRango = (q) => (q && q >= 1 && q <= 500 ? q : null);
+    if (unidades && unidades.length) {
+      const anos = [], precios = [], cuentas = [];
+      for (const [p, x] of unidades) {
+        const rv = resumenVentas(ventasSync(cod, mz, p));
+        if (!rv) continue;
+        if (rv.ano) anos.push(rv.ano);
+        cuentas.push(rv.desde2010);
+        if (rv.uf && x[4] > 0 && enRango(rv.uf / x[4])) precios.push(rv.uf / x[4]);
+      }
+      base.ventaAno = anos.length ? Math.max(...anos) : null;
+      base.ufm2 = mediana(precios);
+      base.ventas10 = cuentas.length ? Math.round(mediana(cuentas)) : 0;
+    } else {
+      const rv = resumenVentas(vs);
+      base.ventaAno = rv.ano;
+      base.ventas10 = rv.desde2010;
+      base.ufm2 = rv.uf && base.m2 > 0 ? enRango(rv.uf / base.m2) : null;
+    }
   }
-  const mejor = (campo) => { let k = null, m = -1; for (const [c, w] of Object.entries(peso)) if (c.startsWith(campo + '|') && w > m) { m = w; k = c.slice(campo.length + 1); } return k; };
-  const terreno = r && iT >= 0 ? r[iT] : Math.max(0, ...unidades.map((x) => (iT >= 0 ? x[iT] || 0 : 0)));
-  return { avaluo: suma.avaluo, m2: suma.m2, material: mejor('material'), ano: +mejor('ano') || 0, calidad: +mejor('calidad') || 0,
-    destino: mejor('destino') || '', terreno, unidades: unidades.length };
+  return base;
 }
 
 const rendererT = L.canvas({ padding: 0.3 });
@@ -3005,7 +3120,7 @@ async function agregarGrupoT(cod, g, caja) {
   gruposT.set(k, null);
   const [d] = await Promise.all([
     fetch(LOTES_BASE + k + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    cargarCatastro(cod)]);
+    cargarCatastro(cod), cargarVentasGrupo(cod, g)]);
   if (!d) return;
   const agricolas = new Set(d._a || []);
   const polys = [];
