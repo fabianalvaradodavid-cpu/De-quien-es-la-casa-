@@ -934,7 +934,7 @@
         <option value="avaluo">Avalúo fiscal</option>
         <option value="calidad">Calidad de la construcción</option>
         <option value="venta_ano">Año de la última venta</option>
-        <option value="venta_ufm2">Precio de la última venta (UF/m² construido)</option>
+        <option value="venta_ufm2">Monto declarado en la última venta (UF/m² construido)</option>
         <option value="venta_n">Cantidad de ventas desde 2010</option>
       </select>
       <div class="layer-loading" id="tematico-estado" style="display:none;"></div>
@@ -4800,8 +4800,8 @@ const ESQUEMAS_T = {
   venta_ano: porRangos([2000, 2005, 2010, 2015, 2020, 2023, 2025],
     rampa(['#3f007d', '#807dba', '#bcbddc', '#fdd49e', '#fc8d59', '#d7301f'], 8),
     ['Antes de 2000', '2000–2004', '2005–2009', '2010–2014', '2015–2019', '2020–2022', '2023–2024', '2025–2026'], (c) => c.ventaAno),
-  venta_ufm2: porRangos([20, 40, 60, 80, 100, 150], rampa(['#1b3a9e', '#2f7fc1', '#3fb5a8', '#9fd45a', '#ffe11a'], 7),
-    ['Menos de 20 UF/m²', '20–39 UF/m²', '40–59 UF/m²', '60–79 UF/m²', '80–99 UF/m²', '100–149 UF/m²', '150 UF/m² o más'], (c) => c.ufm2),
+  venta_ufm2: porRangos([5, 10, 20, 40, 60, 100], rampa(['#1b3a9e', '#2f7fc1', '#3fb5a8', '#9fd45a', '#ffe11a'], 7),
+    ['Menos de 5 UF/m²', '5–9 UF/m²', '10–19 UF/m²', '20–39 UF/m²', '40–59 UF/m²', '60–99 UF/m²', '100 UF/m² o más'], (c) => c.ufm2),
   venta_n: { cat: (c) => (c.ventas10 === undefined || c.ventas10 === null ? null : String(Math.min(5, c.ventas10))),
     leyenda: [['0', 'Ninguna desde 2010', '#f2f0f7'], ['1', '1 venta', '#cbc9e2'], ['2', '2 ventas', '#9e9ac8'], ['3', '3 ventas', '#756bb1'],
       ['4', '4 ventas', '#54278f'], ['5', '5 o más', '#2d004b']] },
@@ -4820,15 +4820,15 @@ function datosLote(cod, mz, pr) {
     const iB = P('bienComun') >= 0 ? P('bienComun') : 6, iT = P('terreno'), iD = P('destino');
     const desde = (x) => ({ avaluo: x[0], material: x[1], calidad: x[2], ano: x[3], m2: x[4], terreno: iT >= 0 ? x[iT] : null, destino: iD >= 0 ? x[iD] : '' });
     const r = d.m[mz][pr];
+    if (!d._uc) d._uc = {};
+    if (!d._uc[mz]) {
+      const u = {};
+      for (const [p, x] of Object.entries(d.m[mz])) if (x[iB]) (u[x[iB]] = u[x[iB]] || []).push([p, x]);
+      d._uc[mz] = u;
+    }
+    unidades = d._uc[mz][pr] || null;   // unidades cuyo bien común es este predio (para las ventas, aunque el bien común traiga datos)
     if (r && r[1]) base = desde(r);
     else {
-      if (!d._uc) d._uc = {};
-      if (!d._uc[mz]) {
-        const u = {};
-        for (const [p, x] of Object.entries(d.m[mz])) if (x[iB]) (u[x[iB]] = u[x[iB]] || []).push([p, x]);
-        d._uc[mz] = u;
-      }
-      unidades = d._uc[mz][pr] || null;
       if (unidades && unidades.length) {
         const peso = {}, suma = { avaluo: 0, m2: 0 };
         const voto = (campo, v, w) => { if (!v) return; const k = campo + '|' + v; peso[k] = (peso[k] || 0) + w; };
