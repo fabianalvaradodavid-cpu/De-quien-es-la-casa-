@@ -6,21 +6,22 @@
 <title>Rol de propiedad → Certificado de deuda TGR</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://unpkg.com/leaflet-rotate@0.1.4/dist/leaflet-rotate-src.js"></script>
 <script src="comunas.js"></script>
 <style>
   :root{
-    --ink:#2a1a1f;
-    --paper:#fbf3f6;
-    --line:#e6c9d6;
-    --moss:#7c1f3e;
-    --moss-dark:#54142a;
-    --clay:#e2007a;
-    --clay-dark:#b8005f;
-    --leather:#2c1c16;
+    /* Paleta sobria: grises azulados y azul acero (versión /simple) */
+    --ink:#1f2a33;
+    --paper:#f4f6f8;
+    --line:#d3dae1;
+    --moss:#2c4a63;
+    --moss-dark:#1c3347;
+    --clay:#2f5f82;
+    --clay-dark:#234a66;
+    --leather:#1e2830;
     --panel:#ffffff;
     font-size:16px;
   }
@@ -36,7 +37,7 @@
   header{
     padding:1.1rem 1.4rem 0.9rem;
     border-bottom:2px solid var(--clay);
-    background:linear-gradient(120deg, #fdf1f6 0%, #fbe1ee 55%, #f7d4e8 100%);
+    background:linear-gradient(120deg, #f7f9fb 0%, #edf1f5 55%, #e2e8ee 100%);
     display:flex;
     align-items:center;
     gap:0.9rem;
@@ -48,35 +49,19 @@
     gap:0.2rem;
   }
   header h1{
-    font-family:'Luckiest Guy', 'Iowan Old Style', cursive;
-    font-size:1.9rem;
+    font-family:'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    font-size:1.75rem;
     margin:0;
-    font-weight:400;
-    letter-spacing:0.02em;
-    color:var(--clay);
-    text-shadow:2px 2px 0 var(--moss-dark);
-    transform:rotate(-1.5deg);
-    display:inline-block;
+    font-weight:600;
+    letter-spacing:0;
+    line-height:1.15;
+    color:var(--moss-dark);
   }
   header p{
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     font-size:0.82rem;
-    color:#7a5a68;
-  }
-  .mascot-wrap{
-    margin:-1.1rem -1.1rem 1.1rem;
-    overflow:hidden;
-    border-bottom:2px solid var(--clay);
-  }
-  #mascot{
-    display:block;
-    width:100%;
-    height:230px;
-    object-fit:cover;
-    object-position:50% 18%;
-    user-select:none;
-    -webkit-user-drag:none;
+    color:#5a6873;
   }
   main{
     flex:1;
@@ -107,7 +92,9 @@
     user-select:none;
   }
   .rotate-btn:hover{ background:var(--paper); }
+  .leaflet-bar a.rotate-btn{ display:flex; line-height:1; } /* leaflet.css pone display:block y line-height:30px a los botones */
   .rotate-arrow{
+    display:inline-block; /* si no, el giro de la flecha no se aplica */
     font-size:1rem;
     transition:transform 0.2s ease;
   }
@@ -208,14 +195,14 @@
     display:block;
     margin-top:0.15rem;
     font-size:0.72rem;
-    color:#7a5a68;
+    color:#5a6873;
   }
   #buscador-resultados .precision-exacta{ color:#2f8e5a; }
   #buscador-resultados .precision-calle{ color:#a3402b; }
   #buscador-resultados li.aviso{
     padding:0.5rem 0.7rem;
     font-size:0.82rem;
-    color:#7a5a68;
+    color:#5a6873;
   }
   #panel-toggle{
     position:absolute;
@@ -253,7 +240,7 @@
     font-size:0.72rem;
     text-transform:uppercase;
     letter-spacing:0.06em;
-    color:#9a6f80;
+    color:#7b8791;
     margin-bottom:0.35rem;
   }
   select{
@@ -269,7 +256,7 @@
   .status{
     margin-top:0.9rem;
     font-size:0.85rem;
-    color:#7a5a68;
+    color:#5a6873;
   }
   .status.error{ color:#a3402b; }
   .layers-box{
@@ -284,7 +271,7 @@
     font-size:0.72rem;
     text-transform:uppercase;
     letter-spacing:0.06em;
-    color:#9a6f80;
+    color:#7b8791;
     margin-bottom:0.5rem;
   }
   .layer-toggle{
@@ -300,7 +287,7 @@
   .layer-toggle input{
     width:15px;
     height:15px;
-    accent-color:#a3402b;
+    accent-color:#2f5f82;
     cursor:pointer;
   }
   .layer-toggle .swatch{
@@ -320,13 +307,13 @@
   .tematico-leyenda button.apagado{ opacity:0.45; }
   .tematico-leyenda i{ width:18px; height:13px; flex-shrink:0; border:1px solid rgba(0,0,0,.25); background-size:18px 18px; }
   .tematico-leyenda .sin-dato i{ background:rgba(255,255,255,.3); border-style:dashed; }
-  .tematico-leyenda .n{ margin-left:auto; color:#9a6f80; font-size:0.72rem; padding-left:0.4rem; }
+  .tematico-leyenda .n{ margin-left:auto; color:#6b7c8a; font-size:0.72rem; padding-left:0.4rem; }
   .nota-venta{ font-size:0.75rem; opacity:0.75; }
   .filtros-activos{ display:flex; flex-direction:column; gap:3px; margin-bottom:0.35rem; }
   .filtro-chip{ display:flex; align-items:center; gap:0.3rem; font-size:0.74rem; background:#fff; border:1px solid var(--clay); border-radius:3px; padding:2px 4px; }
   .filtro-chip button{ margin-left:auto; border:none; background:none; cursor:pointer; font-size:0.8rem; padding:0 2px; color:inherit; }
   .tematico-leyenda .mostrar-todas{ justify-content:center; font-size:0.74rem; text-decoration:underline; margin-top:2px; }
-  .tematico-leyenda .nota{ font-size:0.72rem; color:#9a6f80; margin:0.3rem 0 0; }
+  .tematico-leyenda .nota{ font-size:0.72rem; color:#6b7c8a; margin:0.3rem 0 0; }
   .opacity-row{
     display:flex;
     align-items:center;
@@ -340,12 +327,12 @@
   }
   .opacity-row input[type="range"]{
     flex:1;
-    accent-color:#a3402b;
+    accent-color:#2f5f82;
     cursor:pointer;
   }
   .layer-loading{
     font-size:0.75rem;
-    color:#9a6f80;
+    color:#7b8791;
     margin-left:1.6rem;
   }
   .leaflet-tooltip.avaluo-label{
@@ -366,6 +353,13 @@
     border-top:1px dashed var(--line);
   }
   .deslindes-list:empty{ display:none; }
+  .color-row{ display:flex; flex-wrap:wrap; align-items:center; gap:0.3rem; margin:0.3rem 0 0.2rem 1.6rem; font-size:0.75rem; color:#5a6873; }
+  .color-row-titulo{ flex-basis:100%; }
+  #deslindes-colores{ display:inline-flex; gap:3px; }
+  #deslindes-colores button{ width:1.15rem; height:1.15rem; padding:0; border-radius:50%; border:1px solid #7b8791; cursor:pointer; }
+  #deslindes-colores button[aria-pressed="true"]{ outline:2px solid var(--clay); outline-offset:1px; }
+  #deslindes-color-auto{ font:inherit; font-size:0.72rem; padding:0.15rem 0.45rem; border-radius:3px; border:1px solid var(--moss); background:#fff; color:var(--moss-dark); cursor:pointer; }
+  #deslindes-color-msg{ flex-basis:100%; font-size:0.7rem; }
   .deslindes-list li{
     display:flex;
     align-items:center;
@@ -377,7 +371,7 @@
   .deslindes-list li input[type="checkbox"]{
     width:14px;
     height:14px;
-    accent-color:#a3402b;
+    accent-color:#2f5f82;
     cursor:pointer;
     flex-shrink:0;
   }
@@ -390,7 +384,7 @@
   .deslindes-list li .quitar{
     border:none;
     background:none;
-    color:#9a6f80;
+    color:#7b8791;
     font-size:0.95rem;
     line-height:1;
     padding:0.1rem 0.3rem;
@@ -400,9 +394,9 @@
   .monumento-popup{ font-size:0.85rem; line-height:1.4; max-width:240px; }
   .monumento-popup h4{ margin:0 0 0.3rem; font-size:0.9rem; }
   .monumento-popup dl{ margin:0; }
-  .monumento-popup dt{ font-weight:600; color:#7a5a68; float:left; clear:left; margin-right:0.3rem; }
+  .monumento-popup dt{ font-weight:600; color:#5a6873; float:left; clear:left; margin-right:0.3rem; }
   .monumento-popup dd{ margin:0 0 0.15rem; }
-  .monumento-popup a{ color:#a3402b; }
+  .monumento-popup a{ color:#2f5f82; }
   .result{
     margin-top:0.9rem;
     border:1px solid var(--line);
@@ -413,7 +407,7 @@
   .result.visible{ display:block; }
   .result-rol{
     background:var(--moss);
-    color:#fbf9f2;
+    color:#f7f9fb;
     padding:0.9rem 1rem;
   }
   .result-rol .label{
@@ -440,10 +434,10 @@
     justify-content:space-between;
     gap:0.6rem;
     padding:0.32rem 0;
-    border-bottom:1px solid #f0ede3;
+    border-bottom:1px solid #e6ebef;
   }
   dl.details div:last-child{ border-bottom:none; }
-  dl.details dt{ color:#9a6f80; }
+  dl.details dt{ color:#7b8791; }
   dl.details dd{ margin:0; text-align:right; }
   .actions{
     padding:0.85rem 1rem 1rem;
@@ -475,9 +469,12 @@
     border-radius:4px;
     cursor:pointer;
   }
-  button.secondary:hover{ background:#fbeef4; }
+  button.secondary:hover{ background:#eef2f5; }
   button.secondary:active{ transform:translateY(1px); }
   button:disabled{ opacity:0.45; cursor:not-allowed; }
+  .street-view{ margin-top:0.75rem; }
+  .street-view[hidden]{ display:none; }
+  .street-view button{ width:100%; }
   .copied{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     font-size:0.78rem;
@@ -490,7 +487,7 @@
   .modal-overlay{
     position:fixed;
     inset:0;
-    background:rgba(20,10,14,0.6);
+    background:rgba(15,22,30,0.6);
     display:none;
     align-items:center;
     justify-content:center;
@@ -559,7 +556,7 @@
   }
   .modal-loading, .modal-error{
     font-size:0.88rem;
-    color:#7a5a68;
+    color:#5a6873;
   }
   .modal-error{ color:#a3402b; }
   ul.unit-list{
@@ -571,7 +568,7 @@
   ul.unit-list li{
     display:block;
     padding:0.65rem 0;
-    border-bottom:1px solid #f0ede3;
+    border-bottom:1px solid #e6ebef;
     font-size:0.85rem;
   }
   ul.unit-list li:last-child{ border-bottom:none; }
@@ -598,7 +595,7 @@
     border:1px solid var(--line);
     border-radius:3px;
     font-size:0.8rem;
-    color:#7a5a68;
+    color:#5a6873;
   }
   .unit-details.visible{ display:block; }
   .unit-details div{
@@ -624,7 +621,7 @@
     color:var(--moss-dark);
     line-height:1.2;
   }
-  .unit-buttons button:hover{ background:#fbeef4; }
+  .unit-buttons button:hover{ background:#eef2f5; }
   .unit-buttons button:active{ transform:translateY(1px); }
   .unit-buttons button.primary{
     background:var(--clay);
@@ -632,6 +629,76 @@
     border-color:var(--clay);
   }
   .unit-buttons button.primary:hover{ background:var(--clay-dark); }
+  /* ---- Plano esquemático del edificio (unidades por piso) ---- */
+  .vista-tabs{ display:flex; gap:0; margin:0 0 0.7rem; border:1.5px solid var(--moss); border-radius:4px; overflow:hidden; width:max-content; }
+  .vista-tabs button{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:0.75rem; font-weight:600;
+    padding:0.35rem 0.8rem; border:none; background:#fff; color:var(--moss-dark); cursor:pointer; }
+  .vista-tabs button + button{ border-left:1.5px solid var(--moss); }
+  .vista-tabs button[aria-pressed="true"]{ background:var(--moss); color:#fff; }
+  .plano{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:0.72rem; }
+  .plano-leyenda{ display:flex; flex-wrap:wrap; gap:0.3rem 0.8rem; margin-bottom:0.6rem; color:#5a6873; }
+  .plano-leyenda span{ display:inline-flex; align-items:center; gap:0.3rem; }
+  .plano-leyenda i{ width:0.8rem; height:0.8rem; border-radius:2px; display:inline-block; border:1px solid rgba(0,0,0,0.15); }
+  .plano-edif-titulo{ margin:1.1rem 0 0.4rem; padding-top:0.7rem; border-top:1px solid var(--line); font-size:0.85rem; color:var(--moss-dark); }
+  .plano-leyenda + .plano-edif-titulo{ margin-top:0.2rem; padding-top:0; border-top:none; }
+  .plano-torres{ display:flex; flex-wrap:wrap; gap:1rem; align-items:flex-end; }
+  .plano-torre{ flex:1 1 220px; min-width:0; }
+  .plano-torre h4{ margin:0 0 0.3rem; font-size:0.78rem; color:var(--moss-dark); }
+  .plano-edificio{ border:2px solid var(--moss-dark); border-bottom:none; border-radius:4px 4px 0 0; background:#fbfcfd; }
+  .plano-piso{ display:flex; align-items:stretch; border-bottom:1px solid var(--line); }
+  .plano-piso:last-child{ border-bottom:none; }
+  .plano-num{ flex:0 0 3.4rem; display:flex; align-items:center; justify-content:center; color:#5a6873; font-weight:600;
+    background:#eef2f5; border-right:1px solid var(--line); font-size:0.68rem; text-align:center; line-height:1.1; padding:2px; }
+  .plano-unidades{ flex:1; display:flex; flex-wrap:wrap; gap:3px; padding:3px; }
+  .plano-u{ min-width:2.4rem; padding:0.28rem 0.25rem; border-radius:2px; border:1px solid rgba(0,0,0,0.18); cursor:pointer;
+    font:inherit; font-size:0.68rem; font-weight:600; color:#1f2a33; text-align:center; line-height:1.1; }
+  .plano-u:hover, .plano-u:focus-visible{ outline:2px solid var(--clay); outline-offset:1px; }
+  .plano-u.elegida{ outline:2px solid #a3402b; outline-offset:1px; }
+  .plano-u .u-av{ display:block; font-size:0.58rem; font-weight:500; color:#2f3c45; margin-top:1px; white-space:nowrap; }
+  .plano-u .u-av.pend{ color:#8a959d; }
+  /* Cada unidad es UN cuadrado de área proporcional a sus m² construidos (misma escala en todo el
+     plano): número al medio, m² arriba y avalúo abajo. Si el cuadrado es chico, los m² y el avalúo
+     salen por fuera (arriba y abajo) y el número sobresale con halo blanco. */
+  .plano-unidades{ align-items:center; }
+  .plano-unidades.con-chicos{ padding:13px 3px; row-gap:24px; }
+  .plano-u.cuadro{ position:relative; min-width:0; padding:2px 1px; box-sizing:border-box; display:flex; flex-direction:column;
+    align-items:center; justify-content:space-between; overflow:visible; transition:width .2s, height .2s; }
+  .plano-u.cuadro .u-m2, .plano-u.cuadro .u-av{ font-size:0.55rem; font-weight:500; color:#2f3c45; white-space:nowrap; line-height:1.05; margin:0; min-height:0.55rem; }
+  .plano-u.cuadro .u-num{ flex:1; display:flex; align-items:center; justify-content:center; white-space:nowrap; line-height:1; }
+  .plano-u.cuadro.sin-m2{ border-style:dashed; }
+  .plano-u.cuadro.chico{ padding:0; justify-content:center; }
+  .plano-u.cuadro.chico .u-m2, .plano-u.cuadro.chico .u-av{ position:absolute; left:50%; transform:translateX(-50%); }
+  .plano-u.cuadro.chico .u-m2{ bottom:100%; margin-bottom:1px; }
+  .plano-u.cuadro.chico .u-av{ top:100%; margin-top:1px; }
+  .plano-u.cuadro.chico .u-num{ position:absolute; inset:0; font-size:0.6rem; text-shadow:0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; z-index:1; }
+  .plano-av-btn{ font:inherit; font-size:0.62rem; font-weight:600; padding:0.2rem 0.4rem; border-radius:2px; cursor:pointer;
+    background:#fff; color:var(--moss-dark); border:1px solid var(--moss); align-self:center; }
+  .plano-av-btn:disabled{ opacity:0.45; cursor:default; }
+  .plano-av-estado{ margin:0 0 0.4rem; color:#5a6873; font-size:0.72rem; }
+  /* Cuadrados de avalúo: área proporcional al avalúo; el mayor de cada dirección mide 44 px */
+  .plano-cuadros{ display:inline-flex; flex-wrap:nowrap; align-items:flex-end; gap:0; align-self:center; margin-left:4px; min-height:4px; }
+  .plano-cuadros.envolver{ flex-wrap:wrap; max-width:100%; }
+  /* El plano nunca muestra barra horizontal: la ventana se ensancha (ver ajustarAnchoModal) */
+  .modal-body{ overflow-x:hidden; }
+  .modal{ transition:max-width .2s; }
+  .plano-cuadros i{ position:relative; display:block; background:#4a7896; border:1px solid #fff; box-sizing:border-box;
+    transition:width .25s, height .25s; font-style:normal; }
+  /* El número va centrado en el cuadrado; si no cabe, sobresale (oscuro, con halo blanco) */
+  .plano-cuadros i b{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-weight:600; line-height:1;
+    white-space:nowrap; color:#fff; pointer-events:none; }
+  .plano-cuadros i.chico b{ color:#1f2a33; text-shadow:0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; z-index:1; }
+  .plano-cuadros-nota{ color:#5a6873; font-size:0.7rem; margin:0.35rem 0 0; line-height:1.3; }
+  .t-depto{ background:#cfe0ee; } .t-oficina{ background:#d9d3ec; } .t-local{ background:#f3dcc0; }
+  .t-casa{ background:#d6e8cf; } .t-bodega{ background:#e2ddd3; } .t-estac{ background:#d5d9de; } .t-otro{ background:#f1f1f1; }
+  .plano-suelo{ height:6px; background:repeating-linear-gradient(90deg,#5d6b74 0 8px,#8b9aa1 8px 16px); margin:0 -0.3rem; border-radius:2px; }
+  .plano-suelo-txt{ text-align:center; color:#5a6873; margin:0.15rem 0 0.35rem; font-size:0.66rem; letter-spacing:0.04em; text-transform:uppercase; }
+  .plano-sub{ border:2px dashed #8b9aa1; border-radius:0 0 4px 4px; background:#f6f7f8; }
+  .plano-sub .plano-num{ background:#e9ecef; }
+  .plano-nota{ color:#5a6873; margin-top:0.6rem; line-height:1.35; }
+  ul.unit-list li.resaltada{ background:#fff6e5; }
+  .unit-marca{ display:inline-block; margin-left:0.4rem; padding:0 0.3rem; border-radius:2px; background:#fdf1d6; color:#7a5a12; font-size:0.7rem; }
+  .volver-plano{ display:block; margin:0 0 0.5rem; padding:0.4rem 0.75rem !important; font-size:0.85rem !important; }
+  .volver-plano.volver-fijo{ position:sticky; top:0; z-index:5; box-shadow:0 2px 6px rgba(0,0,0,0.15); background:#fff; }
   .modal-filter{
     margin-bottom:0.9rem;
   }
@@ -640,7 +707,7 @@
     font-size:0.72rem;
     text-transform:uppercase;
     letter-spacing:0.06em;
-    color:#9a6f80;
+    color:#7b8791;
     margin-bottom:0.35rem;
   }
   .modal-filter input{
@@ -655,7 +722,7 @@
   }
   .modal-filter .filter-hint{
     font-size:0.72rem;
-    color:#9a6f80;
+    color:#7b8791;
     margin-top:0.3rem;
   }
   @media (max-width:720px){
@@ -676,6 +743,49 @@
   .modal.arrastrando{ opacity:0.92; }
   /* Mapa base "Solo límites comunales": sin imagen de fondo, papel claro */
   #map.fondo-limites{ background:#f4f3ee; }
+  /* Acceso directo al juego, a la derecha del encabezado: naranjo para destacar sobre el azul */
+  .acceso-juego{
+    display:flex;
+    align-items:center;
+    gap:0.65rem;
+    padding:0.55rem 0.95rem 0.55rem 0.7rem;
+    border:none;
+    border-radius:8px;
+    background:#e8772e;
+    color:#fff;
+    text-decoration:none;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    line-height:1.2;
+    box-shadow:0 2px 0 #b9541a;
+  }
+  .acceso-juego:hover{ background:#d4651f; }
+  .acceso-juego:active{ transform:translateY(1px); box-shadow:0 1px 0 #b9541a; }
+  .acceso-juego:focus-visible{ outline:3px solid #1c3347; outline-offset:2px; }
+  .acceso-juego svg{ flex-shrink:0; }
+  .acceso-juego-textos{ display:flex; flex-direction:column; gap:0.1rem; }
+  .acceso-juego-titulo{ font-weight:700; font-size:0.92rem; }
+  .acceso-juego-bajada{ font-size:0.75rem; color:#fff2e6; }
+  header .titles{ flex:1 1 320px; min-width:0; }
+  header .corto{ display:none; }
+  .accesos{ margin-left:auto; display:flex; gap:0.55rem; flex-wrap:wrap; }
+  .predio-resaltado{ animation:predio-late 1.6s ease-in-out infinite; filter:drop-shadow(0 0 4px rgba(255,204,0,0.9)); }
+  @keyframes predio-late{ 0%,100%{ stroke-opacity:1; } 50%{ stroke-opacity:0.45; } }
+  .acceso-3d{ background:#2f7d74; box-shadow:0 2px 0 #1f5a53; }
+  .acceso-3d:hover{ background:#276b63; }
+  .acceso-3d:active{ box-shadow:0 1px 0 #1f5a53; }
+  /* Celular: encabezado compacto para dejar más espacio al mapa */
+  @media (max-width:720px){
+    header{ padding:0.5rem 0.75rem 0.45rem; gap:0.4rem; }
+    header h1{ font-size:1.15rem; }
+    header p{ font-size:0.7rem; line-height:1.3; }
+    .accesos{ margin-left:0; width:100%; gap:0.4rem; flex-wrap:nowrap; }
+    .accesos .acceso-juego{ flex:1 1 0; min-width:0; padding:0.3rem 0.5rem; gap:0.4rem; border-radius:6px; }
+    .acceso-juego svg{ width:20px; height:20px; }
+    .acceso-juego-titulo{ font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .acceso-juego-bajada{ display:none; }
+    header .largo{ display:none; }
+    header .corto{ display:inline; }
+  }
 </style>
 </head>
 <body>
@@ -683,8 +793,24 @@
 <header>
   <div class="titles">
     <h1>¿DE QUIÉN ES LA CASA?</h1>
-    <p>Clic en un punto del mapa para consultar el rol de esa propiedad ante el SII. Luego usa esos datos para abrir página de TGR para conocer al propietario.</p>
+    <p><span class="largo">Clic en un punto del mapa para consultar el rol de esa propiedad ante el SII. Luego usa esos datos para abrir página de TGR para conocer al propietario.</span><span class="corto">Toca el mapa para ver el rol en el SII y luego el propietario en TGR.</span></p>
   </div>
+  <nav class="accesos" aria-label="Otras secciones">
+  <a class="acceso-juego" href="juego/">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <rect x="1" y="1" width="28" height="28" rx="6" fill="#fff" fill-opacity="0.18"/>
+      <g fill="none" stroke="#fff" stroke-width="1.6">
+        <rect x="5" y="5" width="8" height="9" rx="1"/><rect x="16" y="5" width="9" height="5" rx="1"/>
+        <rect x="16" y="13" width="9" height="12" rx="1"/><rect x="5" y="17" width="8" height="8" rx="1"/>
+      </g>
+      <text x="20.5" y="23" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#fff">?</text>
+    </svg>
+    <span class="acceso-juego-textos">
+      <span class="acceso-juego-titulo"><span class="largo">Juego: ¿De qué comuna es?</span><span class="corto">Juego de comunas</span></span>
+      <span class="acceso-juego-bajada">Adivina la comuna por sus deslindes</span>
+    </span>
+  </a>
+  </nav>
 </header>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -715,19 +841,21 @@
     <feComponentTransfer in="SourceGraphic" result="relleno">
       <feFuncA id="filtro-deslindes-relleno" type="linear" slope="0.85"/>
     </feComponentTransfer>
+    <!-- 6. Las líneas toman el color elegido (negro por omisión) -->
+    <feFlood id="filtro-deslindes-color" flood-color="#000000" result="colorLinea"/>
+    <feComposite in="colorLinea" in2="lineasGruesas" operator="in" result="lineasColor"/>
     <feMerge>
       <feMergeNode in="relleno"/>
-      <feMergeNode in="lineasGruesas"/>
+      <feMergeNode in="lineasColor"/>
     </feMerge>
   </filter>
 </svg>
-<audio id="click-sound" src="click.mp3" preload="auto"></audio>
 
 <main>
   <div id="map">
     <div id="buscador">
       <form id="buscador-form" role="search">
-        <input type="search" id="buscador-input" placeholder="Buscar dirección o lugar (ej: Lastarria 70, Santiago)" aria-label="Buscar dirección" autocomplete="off">
+        <input type="search" id="buscador-input" placeholder="Dirección, rol o coordenadas (ej: Lastarria 70, Santiago · 4801-90006 San Joaquín)" aria-label="Buscar dirección, rol, lugar o coordenadas" autocomplete="off">
         <button type="submit">Buscar</button>
       </form>
       <ul id="buscador-resultados" aria-live="polite"></ul>
@@ -735,9 +863,6 @@
     <button id="panel-toggle" type="button" aria-label="Ocultar panel" title="Ocultar panel">»</button>
   </div>
   <aside>
-    <div class="mascot-wrap">
-      <img id="mascot" src="mascota.jpg" alt="Mascota">
-    </div>
     <div class="layers-box">
       <span class="layers-title">Mapa base</span>
       <label class="layer-toggle">
@@ -747,6 +872,10 @@
       <label class="layer-toggle">
         <input type="radio" name="mapa-base" value="satelital-vertical">
         Satelital alternativo (más vertical)
+      </label>
+      <label class="layer-toggle">
+        <input type="radio" name="mapa-base" value="satelital-mapbox">
+        Satelital Mapbox
       </label>
       <label class="layer-toggle">
         <input type="radio" name="mapa-base" value="osm">
@@ -769,6 +898,12 @@
         <label for="deslindes-opacity">Relleno</label>
         <input type="range" id="deslindes-opacity" min="0" max="1" step="0.05" value="0.85">
       </div>
+      <div class="color-row" id="deslindes-color-row" style="display:none;">
+        <span class="color-row-titulo">Color de líneas</span>
+        <span id="deslindes-colores"></span>
+        <button type="button" id="deslindes-color-auto" title="Analiza el mapa de fondo que se está viendo y elige el color que más se distingue">Más contrastante</button>
+        <span id="deslindes-color-msg"></span>
+      </div>
       <ul class="deslindes-list" id="deslindes-list"></ul>
       <label class="layer-toggle">
         <input type="checkbox" id="toggle-manzanas">
@@ -776,6 +911,15 @@
         Manzanas
       </label>
       <ul class="deslindes-list" id="manzanas-list"></ul>
+      <div style="font-size:0.8rem; opacity:0.7; margin-top:0.5rem; padding-left:0.2rem;">Detalle de polígonos SII</div>
+      <label class="layer-toggle" title="El SII simplifica los polígonos al alejarse">
+        <input type="radio" name="detalle-sii" value="1">
+        Normal
+      </label>
+      <label class="layer-toggle" title="Mantiene la versión detallada al alejarse (pide imágenes más grandes al SII)">
+        <input type="radio" name="detalle-sii" value="2">
+        Detallado
+      </label>
       <label class="layer-toggle">
         <input type="checkbox" id="toggle-avaluos">
         <span class="swatch" style="background:var(--clay);"></span>
@@ -832,9 +976,13 @@
       <div class="actions">
         <button class="primary" id="copy-manzana-btn">Copiar rol manzana y abrir trámite TGR</button>
         <button class="secondary" id="copy-propiedad-btn">Copiar rol predio</button>
-        <button class="secondary" id="ver-unidades-btn" style="display:none;">Buscar todas las unidades de este edificio</button>
+        <button class="secondary" id="ver-unidades-btn" style="display:none;">Buscar todas las unidades de esta copropiedad</button>
         <div class="copied" id="copied-msg"></div>
       </div>
+    </div>
+
+    <div class="street-view" id="street-view" hidden>
+      <button class="secondary" id="street-view-btn" type="button">Ver en Google Street View</button>
     </div>
   </aside>
 </main>
@@ -862,19 +1010,10 @@ const PROXY_TOKEN = "cB0FAOKyxlyfmRc-bsHmTLJvgqkwbM-y";
 
 const TGR_URL = "https://tgr.gob.cl/tramites-tgr/certificado-de-deuda-de-contribuciones/";
 
-// ---- Sonido de "rol encontrado" ----
-const clickSound = document.getElementById('click-sound');
-function playClickSound() {
-  try {
-    clickSound.currentTime = 0;
-    clickSound.play().catch(() => {});
-  } catch (e) { /* algunos navegadores bloquean audio hasta la primera interacción del usuario */ }
-}
-
 // ---- Mapa base: satelital + etiquetas (Esri, sin necesidad de API key) ----
 const map = L.map('map', {
   zoomControl: true,
-  boxZoom: false, // Shift+arrastrar lo usa ahora el giro del mapa, no el zoom por recuadro
+  boxZoom: false, // Shift/Ctrl+arrastrar lo usa ahora el giro del mapa, no el zoom por recuadro
   rotate: true,
   rotateControl: false, // se reemplaza por el botón de giro en 90° de más abajo
   touchRotate: true,
@@ -931,6 +1070,21 @@ const capaSatelitalVertical = L.layerGroup([
   ...capasReferenciaEsri()
 ]);
 
+// Satelital de Mapbox: otra fuente de imágenes, para comparar nitidez con Esri. Usa una
+// clave pública de Mapbox (cuenta del sitio); el uso se cobra por imagen pedida sobre el
+// tramo gratuito, por eso no es el fondo por omisión. Sirve también como fondo para el
+// botón "Más contrastante" de los deslindes (las imágenes de Mapbox permiten lectura).
+const MAPBOX_TOKEN = 'pk.eyJ1IjoiZmFiaWFuYWx2YXJhZG9kYXZpZCIsImEiOiJjbXdoenkxemMwNml0Mnpwdmcyd3JxMzd2In0.GQWiq4q8UsduMhfQ8cjpcQ';
+const teselasMapbox = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/256/{z}/{x}/{y}@2x?access_token=' + MAPBOX_TOKEN, {
+  maxZoom: 21,
+  maxNativeZoom: 19,
+  attribution: '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; Maxar'
+});
+const capaSatelitalMapbox = L.layerGroup([
+  teselasMapbox,
+  ...capasReferenciaEsri()
+]);
+
 // ---- "Map data not yet available" ----
 // Esri no tiene imagen a todos los niveles de zoom en todas partes (en zonas
 // rurales o desérticas a veces llega solo hasta el nivel 15-17). Al acercarse más,
@@ -981,7 +1135,7 @@ map.on('moveend', () => {
 });
 
 // OpenStreetMap estándar: suele mostrar más referencias (locales, servicios,
-// nombres de calles menores) que otros mapas callejeros.
+// nombres de calles menores) que el callejero de Esri.
 const capaOSM = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 21,
   maxNativeZoom: 19,
@@ -1008,7 +1162,7 @@ async function prepararLimitesComunales() {
   limitesComunalesListos = true;
 }
 
-const MAPAS_BASE = { satelital: capaSatelital, 'satelital-vertical': capaSatelitalVertical, osm: capaOSM, limites: capaLimitesComunales };
+const MAPAS_BASE = { satelital: capaSatelital, 'satelital-vertical': capaSatelitalVertical, 'satelital-mapbox': capaSatelitalMapbox, osm: capaOSM, limites: capaLimitesComunales };
 let mapaBaseActual = capaSatelital;
 capaSatelital.addTo(map);
 
@@ -1075,7 +1229,8 @@ let rotateLabelEl = null;
 let rotateBtnEl = null;
 
 function sincronizarFlechaRotar(bearing) {
-  if (rotateArrowEl) rotateArrowEl.style.transform = 'rotate(' + (-bearing) + 'deg)';
+  // La flecha apunta al norte real en pantalla
+  if (rotateArrowEl) rotateArrowEl.style.transform = 'rotate(' + (typeof anguloNortePantalla === 'function' ? anguloNortePantalla() : -bearing) + 'deg)';
 }
 
 // Actualiza el botón para que quede alineado con la orientación exacta más cercana
@@ -1192,29 +1347,52 @@ map.on('rotate', (e) => {
 });
 map.on('rotateend', () => actualizarBotonRotar(map.getBearing() || 0));
 window.addEventListener('click', (e) => {
-  if (Date.now() - ultimoGiro < 400 && mapContainer.contains(e.target)) {
+  if (Date.now() - ultimoGiro < 400 && mapContainer.contains(e.target) && !e.target.closest('.leaflet-control')) {
     e.stopPropagation();
     e.preventDefault();
   }
 }, true);
 
-// ---- Girar con Shift + arrastrar en PC (a mano, sin depender del plugin) ----
-// En el celular gira el gesto de dos dedos del plugin (touchRotate); en PC el
-// Shift+arrastrar del plugin no funciona con esta versión, así que se hace aquí.
+// ---- Girar en PC como en Google Maps ----
+// Se aprieta (con Ctrl o Shift, o con el botón derecho), se arrastra y el mapa gira
+// siguiendo al cursor alrededor del centro: el punto que se agarró queda bajo el cursor,
+// como si se tomara el papel y se le diera vuelta. Si se agarra muy cerca del centro
+// (donde el ángulo no se puede medir bien), gira por el movimiento horizontal.
+// En el celular gira el gesto de dos dedos del plugin (touchRotate).
 let girando = null;
+let giroConDerecho = false; // para no abrir el menú del botón derecho tras girar
+function centroPantallaMapa() {
+  const r = mapContainer.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
 mapContainer.addEventListener('mousedown', (e) => {
-  if (!e.shiftKey || e.button !== 0) return;
+  const conTecla = e.button === 0 && (e.ctrlKey || e.shiftKey || e.metaKey);
+  const conDerecho = e.button === 2;
+  if (!conTecla && !conDerecho) return;
   if (e.target.closest('#buscador, .leaflet-control, #panel-toggle')) return;
   e.preventDefault();
   e.stopPropagation();
-  girando = { x: e.clientX, y: e.clientY, bearing: map.getBearing() || 0 };
+  const c = centroPantallaMapa();
+  girando = {
+    x: e.clientX, y: e.clientY, bearing: map.getBearing() || 0,
+    angulo: Math.atan2(e.clientY - c.y, e.clientX - c.x),
+    porAngulo: Math.hypot(e.clientX - c.x, e.clientY - c.y) > 40,
+    movido: false, conDerecho
+  };
   map.dragging.disable();
   mapContainer.style.cursor = 'grabbing';
 }, true);
 window.addEventListener('mousemove', (e) => {
   if (!girando) return;
-  const delta = e.clientX - girando.x; // arrastrar a la derecha gira en sentido horario
-  const nuevo = ((girando.bearing + delta * 0.5) % 360 + 360) % 360; // 0.5° por px
+  if (Math.hypot(e.clientX - girando.x, e.clientY - girando.y) > 3) girando.movido = true;
+  let giro; // grados en sentido horario en pantalla
+  if (girando.porAngulo) {
+    const c = centroPantallaMapa();
+    giro = (Math.atan2(e.clientY - c.y, e.clientX - c.x) - girando.angulo) * 180 / Math.PI;
+  } else {
+    giro = (e.clientX - girando.x) * 0.5;
+  }
+  const nuevo = ((girando.bearing + SENTIDO_BEARING * giro) % 360 + 360) % 360;
   map.setBearing(nuevo);
   ultimoGiro = Date.now();
   sincronizarFlechaRotar(nuevo);
@@ -1222,11 +1400,41 @@ window.addEventListener('mousemove', (e) => {
 window.addEventListener('mouseup', () => {
   if (!girando) return;
   ultimoGiro = Date.now(); // bloquea el clic que el navegador dispara al soltar
+  giroConDerecho = girando.conDerecho && girando.movido;
   girando = null;
   map.dragging.enable();
   mapContainer.style.cursor = '';
   actualizarBotonRotar(map.getBearing() || 0);
 });
+// Tras girar con el botón derecho no se abre el menú contextual (un clic derecho sin
+// arrastrar sí lo abre, como siempre)
+mapContainer.addEventListener('contextmenu', (e) => {
+  if (giroConDerecho) { e.preventDefault(); giroConDerecho = false; }
+}, true);
+
+// Cuánto cambia el "bearing" del plugin por cada grado que el contenido gira en sentido
+// horario en pantalla (+1 o -1). Se mide una vez en vez de suponerlo.
+const SENTIDO_BEARING = (() => {
+  const b0 = map.getBearing() || 0;
+  const c = map.getCenter();
+  const norte = (b) => {
+    map.setBearing(b);
+    const p0 = map.latLngToContainerPoint(c), p1 = map.latLngToContainerPoint(L.latLng(c.lat + 0.001, c.lng));
+    return Math.atan2(p1.y - p0.y, p1.x - p0.x);
+  };
+  const a = norte(0), d = norte(10);
+  map.setBearing(b0);
+  let dif = (d - a) * 180 / Math.PI;
+  if (dif > 180) dif -= 360; if (dif < -180) dif += 360;
+  return dif > 0 ? 1 : -1;
+})();
+
+// Ángulo en pantalla (grados, horario desde arriba) hacia donde apunta el norte
+function anguloNortePantalla() {
+  const c = map.getCenter();
+  const p0 = map.latLngToContainerPoint(c), p1 = map.latLngToContainerPoint(L.latLng(c.lat + 0.001, c.lng));
+  return (Math.atan2(p1.x - p0.x, -(p1.y - p0.y)) * 180 / Math.PI + 360) % 360;
+}
 
 let marker = null;
 
@@ -1240,7 +1448,7 @@ const COLOR_POR_CATEGORIA = {
   'Santuario de la Naturaleza': '#2f8e5a',
 };
 function colorCategoria(categoria) {
-  return COLOR_POR_CATEGORIA[categoria] || '#7a5a68';
+  return COLOR_POR_CATEGORIA[categoria] || '#5a6873';
 }
 
 function popupMonumento(props) {
@@ -1280,17 +1488,44 @@ function onEachMonumento(feature, layer) {
   });
 }
 
+// Tamaño de los puntos de monumentos: 5 px de lejos, hasta 9 px muy de cerca. El área
+// que responde al toque es de 18 px de radio en pantallas táctiles (12 px con mouse).
+const RADIO_TOQUE = window.matchMedia('(pointer: coarse)').matches ? 18 : 12;
+const puntosMonumento = [];
+function radioMonumento() {
+  const z = map.getZoom();
+  return z <= 13 ? 5 : Math.min(9, 5 + (z - 13) * 0.8);
+}
+map.on('zoomend', () => {
+  const r = radioMonumento();
+  puntosMonumento.forEach((m) => m.setRadius(r));
+});
+
 function crearCapaCategoria(categoria, features) {
   const color = colorCategoria(categoria);
   return L.geoJSON({ type: 'FeatureCollection', features }, {
-    pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
-      radius: 5,
-      weight: 1,
-      color: '#2b1a20',
-      fillColor: color,
-      fillOpacity: 0.85,
-    }),
-    style: () => ({
+    // El punto visible crece al acercarse, y lleva debajo un círculo invisible más grande
+    // (sobre todo en el celular) para que sea fácil de apretar con el dedo
+    pointToLayer: (feature, latlng) => {
+      const visible = L.circleMarker(latlng, {
+        radius: radioMonumento(),
+        weight: 1,
+        color: '#1c252c',
+        fillColor: color,
+        fillOpacity: 0.85,
+      });
+      const toque = L.circleMarker(latlng, {
+        radius: RADIO_TOQUE,
+        stroke: false,
+        fillColor: '#000',
+        fillOpacity: 0,
+      });
+      puntosMonumento.push(visible);
+      return L.featureGroup([toque, visible]);
+    },
+    // Solo para los polígonos: a los puntos no se les aplica (si no, Leaflet les
+    // sobrescribe el relleno y el círculo invisible para el toque se vería)
+    style: (f) => (f && f.geometry && /Point/.test(f.geometry.type) ? {} : {
       color,
       weight: 2,
       fillColor: color,
@@ -1544,6 +1779,7 @@ async function consultarPuntoEnMapa(latlng) {
 
   if (marker) map.removeLayer(marker);
   marker = L.marker(latlng).addTo(map);
+  mostrarBotonStreetView(latlng);
 
   hideResult();
   setStatus('Detectando comuna…');
@@ -1553,7 +1789,7 @@ async function consultarPuntoEnMapa(latlng) {
       await cargarComunasGeo();
     } catch (err) {
       console.error(err);
-      setStatus('No se pudieron cargar los límites de comunas: ' + err.message + '. Sube comunas_geo.js junto a index.html.', true);
+      setStatus('No se pudieron cargar los límites de comunas: ' + err.message + '. Revisa que comunas_geo.js esté en la carpeta principal del sitio.', true);
       return;
     }
     const candidatas = comunasCandidatas(latlng.lat, latlng.lng);
@@ -1562,28 +1798,53 @@ async function consultarPuntoEnMapa(latlng) {
       return;
     }
 
+    // Al apretar un punto se despliegan solos los deslindes de esa comuna
+    // (salvo que la persona haya desmarcado la casilla a propósito).
+    activarDeslindesAuto();
+    if (!SUBCOMUNAS_SII[candidatas[0].codigo]) agregarCapaDeslindes(candidatas[0].codigo);
+
     let ultimoSinRol = null;
     for (const c of candidatas.slice(0, 3)) {
       // Una comuna del geojson puede corresponder a varias "comunas" del SII
       // (Santiago → Santiago, Santiago Oeste, Santiago Sur). Se consultan todas
-      // en paralelo y gana la que devuelva un rol en ese punto.
+      // en paralelo y gana la primera que devuelva un rol en ese punto: apenas una
+      // lo encuentra se muestra, y las otras dejan de consultar (antes se esperaba a
+      // que las zonas equivocadas terminaran sus 13 reintentos alrededor del punto).
       const codigos = SUBCOMUNAS_SII[c.codigo] || [c.codigo];
       setStatus('Consultando rol en ' + c.nombre + '…');
 
-      const respuestas = await Promise.all(codigos.map(async (codigo) => {
-        try {
-          const cfg = await obtenerServiciosComuna(codigo);
-          if (!cfg) return { vacio: true };
-          const r = await consultarRolConReintentos(latlng, cfg.layer, cfg.servicios);
-          if (!r) return { vacio: true };
-          r.comunaCodigo = codigo;
-          r.comunaNombre = nombreSiiPorCodigo[codigo] || c.nombre;
-          return { r };
-        } catch (err) {
-          console.error(err);
-          return { error: err };
-        }
-      }));
+      let encontrado = false;
+      const cancelado = () => encontrado || seq !== clickSeq;
+      const respuestas = await new Promise((resolver) => {
+        const lista = new Array(codigos.length);
+        let pendientes = codigos.length;
+        codigos.forEach(async (codigo, i) => {
+          let resp;
+          try {
+            const cfg = await obtenerServiciosComuna(codigo);
+            if (!cfg) resp = { vacio: true };
+            else {
+              const r = await consultarRolConReintentos(latlng, cfg.layer, cfg.servicios, cancelado);
+              if (!r) resp = { vacio: true };
+              else {
+                r.comunaCodigo = codigo;
+                r.comunaNombre = nombreSiiPorCodigo[codigo] || c.nombre;
+                resp = { r };
+              }
+            }
+          } catch (err) {
+            console.error(err);
+            resp = { error: err };
+          }
+          lista[i] = resp;
+          if (resp.r && resp.r.rol && !encontrado) {
+            encontrado = true;
+            resolver([resp]); // la primera con rol gana; no se espera a las demás
+          } else if (--pendientes === 0) {
+            resolver(lista);
+          }
+        });
+      });
       if (seq !== clickSeq) return;
 
       const conError = respuestas.filter((x) => x.error);
@@ -1620,7 +1881,7 @@ map.on('click', (e) => consultarPuntoEnMapa(e.latlng));
 // donde el pixel consultado cae sobre la línea divisoria), reintenta consultando
 // unos pocos píxeles alrededor del punto original hasta encontrar un resultado
 // con rol, o hasta agotar los intentos.
-async function consultarRolConReintentos(latlng, layerName, todosLosServicios) {
+async function consultarRolConReintentos(latlng, layerName, todosLosServicios, cancelado = () => false) {
   const offsets = [
     [0, 0],
     [4, 0], [-4, 0], [0, 4], [0, -4],
@@ -1635,6 +1896,7 @@ async function consultarRolConReintentos(latlng, layerName, todosLosServicios) {
   let ultimoConPredio = null;
 
   for (const [dx, dy] of offsets) {
+    if (cancelado()) return null; // otra zona ya encontró el rol, o hubo otro clic
     const clickInfo = {
       x: basePoint.x + dx,
       y: basePoint.y + dy,
@@ -1726,7 +1988,74 @@ function setStatus(msg, isError) {
   el.classList.toggle('error', !!isError);
 }
 
+// ---- Google Street View en el último punto consultado ----
+// Abre la vista de calle en ese punto. Sirve también cuando el punto no tiene rol, por
+// ejemplo en una calle. Si ahí no hay imágenes, busca la panorámica más cercana (cada vez
+// más lejos: 50 m, 150 m, 400 m, 1 km, 3 km) y la abre mirando hacia el punto marcado.
+// Para eso usa los metadatos de Street View de Google, que son gratis (no gastan cupo) pero
+// piden una clave: créala en Google Cloud, activa "Street View Static API", restríngela a
+// este sitio (fabianalvaradodavid-cpu.github.io) y pégala aquí. Sin clave, el botón abre
+// Street View en el punto, como antes.
+const GOOGLE_STREETVIEW_KEY = '';
+let puntoStreetView = null;
+function mostrarBotonStreetView(latlng) {
+  puntoStreetView = latlng;
+  document.getElementById('street-view').hidden = !latlng;
+}
+function rumboHacia(desde, hasta) {
+  const rad = Math.PI / 180;
+  const y = Math.sin((hasta.lng - desde.lng) * rad) * Math.cos(hasta.lat * rad);
+  const x = Math.cos(desde.lat * rad) * Math.sin(hasta.lat * rad) -
+    Math.sin(desde.lat * rad) * Math.cos(hasta.lat * rad) * Math.cos((hasta.lng - desde.lng) * rad);
+  return (Math.atan2(y, x) / rad + 360) % 360;
+}
+function distanciaM(a, b) {
+  const rad = Math.PI / 180, R = 6371000;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+// La panorámica más cercana con imágenes, o null si no hay ninguna a menos de 3 km
+async function panoramicaCercana(punto) {
+  const p = punto.lat.toFixed(6) + ',' + punto.lng.toFixed(6);
+  for (const radio of [50, 150, 400, 1000, 3000]) {
+    const url = 'https://maps.googleapis.com/maps/api/streetview/metadata?location=' + p +
+      '&radius=' + radio + '&source=outdoor&key=' + encodeURIComponent(GOOGLE_STREETVIEW_KEY);
+    const r = await fetch(url).then((x) => x.json());
+    if (r.status === 'OK' && r.pano_id && r.location) return { pano: r.pano_id, lat: r.location.lat, lng: r.location.lng };
+    if (r.status !== 'ZERO_RESULTS' && r.status !== 'NOT_FOUND') throw new Error(r.status + (r.error_message ? ': ' + r.error_message : ''));
+  }
+  return null;
+}
+document.getElementById('street-view-btn').addEventListener('click', async () => {
+  if (!puntoStreetView) return;
+  const punto = puntoStreetView;
+  const p = punto.lat.toFixed(6) + ',' + punto.lng.toFixed(6);
+  const enElPunto = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + p;
+  if (!GOOGLE_STREETVIEW_KEY) { window.open(enElPunto, '_blank', 'noopener'); return; }
+  // La pestaña se abre ya (si no, el navegador la bloquea por abrirse después de esperar)
+  const w = window.open('', '_blank');
+  if (w) { w.opener = null; w.document.title = 'Buscando Street View…'; w.document.body.textContent = 'Buscando la vista de calle más cercana…'; }
+  let destino = enElPunto;
+  try {
+    const pano = await panoramicaCercana(punto);
+    if (pano) {
+      const rumbo = distanciaM(pano, punto) > 5 ? Math.round(rumboHacia(pano, punto)) : 0;
+      destino = 'https://www.google.com/maps/@?api=1&map_action=pano&pano=' + encodeURIComponent(pano.pano) +
+        '&viewpoint=' + pano.lat.toFixed(6) + ',' + pano.lng.toFixed(6) + (rumbo ? '&heading=' + rumbo : '');
+      const d = Math.round(distanciaM(pano, punto));
+      if (d > 30) showCopiedMsg('No hay imágenes justo en el punto: se abre la vista de calle más cercana, a unos ' + d + ' m, mirando hacia el punto.');
+    } else {
+      showCopiedMsg('Google no tiene vista de calle a menos de 3 km de este punto.');
+    }
+  } catch (err) {
+    console.warn('Metadatos de Street View', err);
+  }
+  if (w) w.location.href = destino; else window.open(destino, '_blank', 'noopener');
+});
+
 function hideResult() {
+  if (capaResalte) { map.removeLayer(capaResalte); capaResalte = null; }
   document.getElementById('result').classList.remove('visible');
   document.getElementById('copied-msg').classList.remove('visible');
 }
@@ -1744,6 +2073,138 @@ function hideResult() {
 // agregando a mano a medida que aparecen (si el overlay sale en blanco para
 // una comuna compuesta, es la primera sospechosa).
 const SII_WMS_BASE = 'https://www4.sii.cl/mapasui/services/ui/wmsProxyService/call';
+
+// ---- Detalle de polígonos: "Normal" / "Detallado" ----
+// El SII dibuja los polígonos según la escala, que calcula con el área que cubre la
+// imagen y su tamaño en píxeles. Al alejarse, el servidor simplifica o esconde detalle.
+// En modo "Detallado" se pide, para la misma área de cada tesela, una imagen más grande
+// (hasta FACTOR_MAX_DETALLE veces por lado) y el navegador la reduce a 256 px. Así el
+// SII cree que se está cerca y devuelve la versión detallada, sin cambiar la cantidad de
+// teselas pedidas. El factor necesario es 2^(17 - zoom): x2 en zoom 16, x4 en 15, x8 en 14.
+// Más lejos que eso el factor queda en el máximo y el detalle baja de a poco.
+// Contrapartida: imágenes más pesadas y líneas/textos más finos al verlos reducidos.
+let detalleAlejado = 2; // 2 = Detallado (por defecto), 1 = Normal
+try { if (localStorage.getItem('siiDetalleAlejado') === '1') detalleAlejado = 1; } catch (e) {}
+const ZOOM_DETALLE_SII = 18;     // zoom desde el cual el SII dibuja los predios con borde negro
+const FACTOR_MAX_DETALLE = 8;    // la imagen pedida crece hasta 8× por lado (2048 px)
+// Más lejos que eso, el resto de la escala se "engaña" con la opción dpi de GeoServer
+// (el servidor de mapas del SII): con menos dpi, el servidor calcula una escala más
+// cercana y dibuja la versión detallada sin pedir imágenes más grandes.
+const DPI_GEOSERVER = 90.7;
+
+// ---- Caché de teselas del SII ----
+// Las teselas se guardan en el navegador (Cache API) la primera vez que se ven y se
+// reutilizan hasta CACHE_DIAS días, sin volver a pedirlas al SII. Requiere que el SII
+// permita la lectura de sus imágenes desde esta página (CORS); si no la permite, o si
+// la página no está en https, se carga todo directo como antes (ver la consola).
+const CACHE_TESELAS = 'sii-wms-v1';
+const CACHE_DIAS = 30;
+const CACHE_MAX_TESELAS = 4000;
+let cacheTeselasActiva = typeof caches !== 'undefined';
+
+async function teselaDesdeCache(url) {
+  if (!cacheTeselasActiva) return { src: url, blob: false };
+  try {
+    const cache = await caches.open(CACHE_TESELAS);
+    const guardada = await cache.match(url);
+    if (guardada) {
+      const cuando = Number(guardada.headers.get('x-guardado')) || 0;
+      if (Date.now() - cuando < CACHE_DIAS * 86400000) {
+        return { src: URL.createObjectURL(await guardada.blob()), blob: true };
+      }
+      await cache.delete(url);
+    }
+    const resp = await fetch(url, { mode: 'cors' });
+    // Errores del servidor (ej. nombre de capa inexistente) no se guardan:
+    // se deja que la imagen falle normalmente para que actúe la lógica de variantes.
+    if (!resp.ok || !/^image\//.test(resp.headers.get('content-type') || '')) return { src: url, blob: false };
+    const blob = await resp.blob();
+    cache.put(url, new Response(blob, { headers: { 'content-type': blob.type, 'x-guardado': String(Date.now()) } })).catch(() => {});
+    return { src: URL.createObjectURL(blob), blob: true };
+  } catch (e) {
+    cacheTeselasActiva = false;
+    console.info('Caché de teselas SII desactivada (el SII no permite leer las imágenes desde esta página, o no hay https). Se carga directo.', e);
+    return { src: url, blob: false };
+  }
+}
+
+// Evita que la caché crezca sin límite: si pasa del tope, borra las más antiguas
+async function limpiarCacheTeselas() {
+  if (typeof caches === 'undefined') return;
+  try {
+    const cache = await caches.open(CACHE_TESELAS);
+    const claves = await cache.keys();
+    if (claves.length > CACHE_MAX_TESELAS) {
+      await Promise.all(claves.slice(0, claves.length - Math.round(CACHE_MAX_TESELAS * 0.75)).map((k) => cache.delete(k)));
+    }
+  } catch (e) { /* ignorar */ }
+}
+limpiarCacheTeselas();
+
+const WmsSiiDetallado = L.TileLayer.WMS.extend({
+  options: { keepBuffer: 4 },
+
+  // Cuánto "acercar" la escala para que el SII dibuje el detalle (1 = normal)
+  _factorNecesario(zoom) {
+    if (detalleAlejado <= 1) return 1;
+    return Math.pow(2, Math.max(0, ZOOM_DETALLE_SII - zoom));
+  },
+
+  // Variantes a probar, de la más detallada a la normal. Cada una: {img, dpi}
+  // img = agrandamiento de la imagen; dpi = dpi enviado a GeoServer (null = no enviar).
+  _variantes(zoom) {
+    const f = this._factorNecesario(zoom);
+    if (f <= 1) return [{ img: 1, dpi: null }];
+    const img = Math.min(FACTOR_MAX_DETALLE, f);
+    const resto = f / img;
+    const lista = [];
+    if (resto > 1) lista.push({ img, dpi: Math.max(1, Math.round(DPI_GEOSERVER / resto)) });
+    for (let k = img; k >= 2; k /= 2) lista.push({ img: k, dpi: null });
+    lista.push({ img: 1, dpi: null });
+    return lista;
+  },
+
+  getTileUrl(coords, variante) {
+    let url = L.TileLayer.WMS.prototype.getTileUrl.call(this, coords);
+    const v = variante || this._variantes(coords.z)[0];
+    if (v.img > 1) url = url.replace(/([?&](?:width|height)=)(\d+)/gi, (m, pref, n) => pref + Math.round(Number(n) * v.img));
+    if (v.dpi) url += '&format_options=' + encodeURIComponent('dpi:' + v.dpi);
+    return url;
+  },
+
+  // Igual que la tesela estándar de Leaflet, pero pasando por la caché y, si el SII
+  // rechaza la imagen grande, reintentando con tamaño normal.
+  createTile(coords, done) {
+    const tile = document.createElement('img');
+    tile.alt = '';
+    tile.setAttribute('role', 'presentation');
+    const variantes = this._variantes(coords.z);
+    const urls = variantes.map((v) => this.getTileUrl(coords, v));
+    let i = 0;
+    let actual = null;
+    const liberar = () => { if (actual) { URL.revokeObjectURL(actual); actual = null; } };
+    L.DomEvent.on(tile, 'load', (e) => { liberar(); this._tileOnLoad(done, tile, e); });
+    L.DomEvent.on(tile, 'error', (e) => {
+      liberar();
+      if (i < urls.length - 1) {
+        i += 1;
+        if (!this._avisoVariante) {
+          this._avisoVariante = true;
+          console.info('SII: la variante más detallada falló; se prueba', variantes[i]);
+        }
+        cargar();
+      } else { this._tileOnError(done, tile, e); }
+    });
+    const cargar = () => {
+      teselaDesdeCache(urls[i]).then(({ src, blob }) => {
+        if (blob) actual = src;
+        tile.src = src;
+      });
+    };
+    cargar();
+    return tile;
+  }
+});
 
 const EXCEPCIONES_WMS_COMUNA = {
   '16162': 'P_AGUIRRE_CERDA', // Pedro Aguirre Cerda
@@ -1781,6 +2242,7 @@ function candidatosWmsComuna(nombre, codigo) {
     const abrev = (arr) => [arr[0][0]].concat(arr.slice(1)).join('_');
     add(abrev(palabras));                                // S_PEDRO_DE_ATACAMA
     add(abrev(sinPrep));                                 // S_PEDRO_ATACAMA
+    // "SAN"/"SANTA"/"SANTO" pegado a la palabra siguiente
     if (/^SANT?[AO]?$/.test(palabras[0])) {
       add(palabras[0] + palabras.slice(1).join(''));
       add(palabras.slice(1).join('_'));                  // PEDRO_DE_ATACAMA
@@ -1802,17 +2264,99 @@ function actualizarFiltroDeslindes(opacidad) {
   document.getElementById('filtro-deslindes-relleno').setAttribute('slope', opacidad);
 }
 
+// ---- Color de las líneas de los deslindes ----
+// Se elige a mano entre varios colores, o con "Más contrastante": se leen las imágenes del
+// mapa de fondo que se están viendo y se elige el color que más se distingue de ellas.
+const COLORES_DESLINDES = [
+  ['#000000', 'negro'], ['#ffffff', 'blanco'], ['#ffe600', 'amarillo'], ['#ff2d2d', 'rojo'],
+  ['#ff00e6', 'magenta'], ['#00e5ff', 'celeste'], ['#39ff14', 'verde'], ['#ff8a00', 'naranjo']
+];
+function ponerColorDeslindes(hex, guardar = true) {
+  document.getElementById('filtro-deslindes-color').setAttribute('flood-color', hex);
+  document.querySelectorAll('#deslindes-colores button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === hex)));
+  if (guardar) { try { localStorage.setItem('deslindes-color', hex); } catch (e) { /* nada */ } }
+}
+(function iniciarColoresDeslindes() {
+  const caja = document.getElementById('deslindes-colores');
+  COLORES_DESLINDES.forEach(([hex, nombre]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.color = hex;
+    b.style.background = hex;
+    b.title = nombre;
+    b.setAttribute('aria-label', 'Líneas en ' + nombre);
+    b.onclick = () => { ponerColorDeslindes(hex); document.getElementById('deslindes-color-msg').textContent = ''; };
+    caja.appendChild(b);
+  });
+  let inicial = '#000000';
+  try { inicial = localStorage.getItem('deslindes-color') || inicial; } catch (e) { /* nada */ }
+  ponerColorDeslindes(COLORES_DESLINDES.some(([h]) => h === inicial) ? inicial : '#000000', false);
+})();
+// sRGB → CIELAB, para medir diferencias de color como las percibe el ojo
+function rgbALab(r, g, b) {
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const R = lin(r), G = lin(g), B = lin(b);
+  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const x = f((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047), y = f(0.2126 * R + 0.7152 * G + 0.0722 * B),
+    z = f((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+// Píxeles (en Lab) de las imágenes de fondo visibles: se vuelven a pedir con permiso de
+// lectura (CORS), que los mapas de Esri y OpenStreetMap entregan
+async function muestrasDelFondo() {
+  const vista = map.getContainer().getBoundingClientRect();
+  const imgs = [...map.getPane('tilePane').querySelectorAll('img.leaflet-tile')].filter((im) => {
+    if (!/arcgisonline|arcgis\.com|openstreetmap|cartocdn|openfreemap|api\.mapbox\.com/.test(im.src) || /Reference\//.test(im.src)) return false;
+    const r = im.getBoundingClientRect();
+    return r.width > 0 && r.right > vista.left && r.left < vista.right && r.bottom > vista.top && r.top < vista.bottom;
+  }).slice(0, 8);
+  const lab = [];
+  const lienzo = document.createElement('canvas');
+  lienzo.width = lienzo.height = 32;
+  const ctx = lienzo.getContext('2d', { willReadFrequently: true });
+  await Promise.all(imgs.map(async (im) => {
+    try {
+      const bm = await createImageBitmap(await (await fetch(im.src, { mode: 'cors' })).blob());
+      ctx.drawImage(bm, 0, 0, 32, 32);
+      const d = ctx.getImageData(0, 0, 32, 32).data;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) lab.push(rgbALab(d[i], d[i + 1], d[i + 2]));
+    } catch (e) { /* esa imagen no se pudo leer */ }
+  }));
+  return lab;
+}
+// El color cuya diferencia con el fondo es mayor, medida en el 15 % de los píxeles que más
+// se le parecen (así no gana un color que se pierde en una parte de la vista)
+async function colorMasContrastante() {
+  const fondo = await muestrasDelFondo();
+  if (fondo.length < 100) return null;
+  let mejor = null;
+  COLORES_DESLINDES.forEach(([hex, nombre]) => {
+    const c = rgbALab(parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16));
+    const ds = fondo.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])).sort((a, b) => a - b);
+    const puntaje = ds[Math.floor(ds.length * 0.15)];
+    if (!mejor || puntaje > mejor.puntaje) mejor = { hex, nombre, puntaje };
+  });
+  return mejor;
+}
+document.getElementById('deslindes-color-auto').addEventListener('click', async () => {
+  const msg = document.getElementById('deslindes-color-msg');
+  msg.textContent = 'Analizando el mapa de fondo…';
+  try {
+    const m = await colorMasContrastante();
+    if (!m) { msg.textContent = 'No se pudo leer el mapa de fondo; elige un color a mano.'; return; }
+    ponerColorDeslindes(m.hex);
+    msg.textContent = 'El más contrastante con lo que se ve ahora: ' + m.nombre + '.';
+  } catch (e) {
+    msg.textContent = 'No se pudo analizar el fondo; elige un color a mano.';
+  }
+});
+
 // Deslindes de predios por comuna: se guardan en un diccionario codigo→capa para
 // poder ir "sumando" comunas (varias a la vez) en vez de que cada una reemplace
 // a la anterior, como pasaba antes con una sola variable capaDeslindes.
 let capasDeslindes = {};
 let comunaDeslindesActual = null; // última comuna detectada (clic o mouse), aunque ya esté agregada
 let opacidadDeslindes = 0.85;
-
-// Limpia lo que guardó la versión con sondeo en paralelo (ya no se usa)
-try {
-  Object.keys(localStorage).filter((k) => k.indexOf('siiWmsCapa_') === 0).forEach((k) => localStorage.removeItem(k));
-} catch (e) { /* sin almacenamiento */ }
 
 function crearCapaDeslindes(codigo) {
   const nombre = nombreSiiPorCodigo[codigo];
@@ -1822,7 +2366,7 @@ function crearCapaDeslindes(codigo) {
   let cargoAlguna = false;
   let errores = 0;
 
-  const capa = L.tileLayer.wms(SII_WMS_BASE, {
+  const capa = new WmsSiiDetallado(SII_WMS_BASE, {
     layers: candidatos[0],
     styles: 'PREDIOS_WMS_V0',
     format: 'image/png',
@@ -1876,6 +2420,7 @@ function agregarCapaDeslindes(codigoComuna) {
 
   const activo = document.getElementById('toggle-deslindes').checked;
   document.getElementById('deslindes-opacity-row').style.display = activo ? 'flex' : 'none';
+  document.getElementById('deslindes-color-row').style.display = activo ? 'flex' : 'none';
   const codigo = codigoComuna || comunaDeslindesActual;
   if (!activo || !codigo || capasDeslindes[codigo]) return;
 
@@ -1940,13 +2485,26 @@ function renderListaDeslindes() {
   });
 }
 
+// Deslindes automáticos al hacer clic: se marca la casilla sola, a menos que
+// la persona la haya desmarcado ella misma (entonces se respeta).
+let deslindesApagadosPorUsuario = false;
+function activarDeslindesAuto() {
+  const chk = document.getElementById('toggle-deslindes');
+  if (chk.checked || deslindesApagadosPorUsuario) return;
+  chk.checked = true;
+  document.getElementById('deslindes-opacity-row').style.display = 'flex';
+  document.getElementById('deslindes-color-row').style.display = 'flex';
+}
+
 document.getElementById('toggle-deslindes').addEventListener('change', (e) => {
+  deslindesApagadosPorUsuario = !e.target.checked;
   if (e.target.checked) {
     // Sin clic: se usa la comuna donde está el mouse justo al marcar la casilla.
     agregarCapaDeslindes((comunaBajoMouse && comunaBajoMouse.codigo) || comunaDeslindesActual);
   } else {
     quitarCapasDeslindes();
     document.getElementById('deslindes-opacity-row').style.display = 'none';
+    document.getElementById('deslindes-color-row').style.display = 'none';
   }
 });
 
@@ -1968,7 +2526,7 @@ function agregarCapaManzanas(codigoComuna) {
   if (codigoComuna) comunaManzanasActual = codigoComuna;
   const codigo = codigoComuna || comunaManzanasActual;
   if (!document.getElementById('toggle-manzanas').checked || !codigo || capasManzanas[codigo]) return;
-  const capa = L.tileLayer.wms(SII_WMS_COMUNA, {
+  const capa = new WmsSiiDetallado(SII_WMS_COMUNA, {
     layers: 'sii:BR_CART_MANZANAS',
     styles: 'MANZANAS_V2',
     format: 'image/png',
@@ -2035,6 +2593,22 @@ document.getElementById('toggle-manzanas').addEventListener('change', (e) => {
     quitarCapasManzanas();
   }
 });
+
+// Detalle de polígonos: al cambiar la opción se vuelven a pedir las teselas de todas
+// las capas WMS del SII que estén en el mapa.
+(function () {
+  const radios = document.querySelectorAll('input[name="detalle-sii"]');
+  radios.forEach((r) => {
+    r.checked = Number(r.value) === detalleAlejado;
+    r.addEventListener('change', () => {
+      if (!r.checked) return;
+      detalleAlejado = Number(r.value);
+      try { localStorage.setItem('siiDetalleAlejado', String(detalleAlejado)); } catch (e) {}
+      Object.values(capasDeslindes).forEach((info) => info.capa.redraw());
+      Object.values(capasManzanas).forEach((info) => info.capa.redraw());
+    });
+  });
+})();
 
 // ---- Etiquetas de avalúo sobre las propiedades clickeadas ----
 // Mientras la casilla "Mostrar avalúos" está marcada, cada predio que se
@@ -2125,11 +2699,58 @@ function filasCatastro(c) {
   return filas;
 }
 
-// Destino según el código del catastro (solo si la consulta al SII no trae la descripción)
-const DESTINO_SII = { A: 'Agrícola', B: 'Agroindustrial', C: 'Comercio', D: 'Deporte y recreación', E: 'Educación y cultura',
-  F: 'Forestal', G: 'Hotel, motel', H: 'Habitacional', I: 'Industria', L: 'Bodega y almacenaje', M: 'Minería',
-  O: 'Oficina', P: 'Administración pública y defensa', Q: 'Culto', S: 'Salud', T: 'Transporte y telecomunicaciones',
-  V: 'Otros no considerados', W: 'Sitio eriazo', Y: 'Gallineros, chancheras y otros', Z: 'Estacionamiento' };
+// ---- Resaltar en el mapa el predio consultado ----
+// Usa los lotes con rol publicados en LOTES_BASE/<comuna>/<manzana // 100>.json. Si la comuna aún no
+// tiene lotes, o el rol no está, se marca su ubicación con un círculo. En copropiedad (unidades), se resalta el
+// lote del conjunto: el que contiene el punto consultado dentro de la misma manzana.
+let capaResalte = null;
+const lotesCache = {};
+// Contornos de lotes (planos oficiales del SII): repositorio aparte «lotes», publicado con GitHub Pages
+const LOTES_BASE = 'https://fabianalvaradodavid-cpu.github.io/lotes/';
+function lotesDe(codigo, mz) {
+  const clave = codigo + '/' + Math.floor(Number(mz) / 100);
+  if (!(clave in lotesCache)) {
+    lotesCache[clave] = fetch(LOTES_BASE + clave + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+  return lotesCache[clave];
+}
+// Anillo del archivo de lotes: texto "x0,y0,dx1,dy1,…" en millonésimas de grado (o, en archivos antiguos, [[x,y],…])
+function anilloDe(a) {
+  if (typeof a !== 'string') return a;
+  const v = a.split(','); const sal = []; let x = 0, y = 0;
+  for (let i = 0; i + 1 < v.length; i += 2) { x += +v[i]; y += +v[i + 1]; sal.push([x / 1e6, y / 1e6]); }
+  return sal;
+}
+async function resaltarPredio(data) {
+  if (capaResalte) { map.removeLayer(capaResalte); capaResalte = null; }
+  if (!data || !data.rol || !data.comunaCodigo) return;
+  const [mz, pr] = String(data.rol).split('-').map((x) => String(Number(x)));
+  // ubicación del predio según el SII (latitud en ubicacionX), o el punto tocado
+  const raw = data.raw || data;
+  let lat = Number(raw.ubicacionX), lng = Number(raw.ubicacionY);
+  if (Math.abs(lat) > Math.abs(lng)) [lat, lng] = [lng, lat];
+  if (!lat || !lng) { const m = marker && marker.getLatLng(); if (m) { lat = m.lat; lng = m.lng; } }
+  const pedido = data.rol;
+  const estilo = { color: '#ffcc00', weight: 4, opacity: 1, fillColor: '#ffcc00', fillOpacity: 0.28, className: 'predio-resaltado', interactive: false };
+  let anillos = null;
+  const d = await lotesDe(data.comunaCodigo, mz);
+  const m = d && d[mz];
+  if (m) {
+    anillos = m[pr] ? m[pr].map(anilloDe) : null;
+    const t = (marker && marker.getLatLng()) || (lat ? { lat, lng } : null);
+    if (!anillos && t) {   // unidad de copropiedad u otro: el lote de la manzana que contiene el punto tocado
+      const p = [t.lng, t.lat];
+      const hallado = Object.values(m).map((lista) => lista.map(anilloDe)).find((lista) => lista.some((a) => puntoEnAnillo(p[0], p[1], a)));
+      if (hallado) anillos = hallado;
+    }
+  }
+  if (!document.getElementById('rol-value') || document.getElementById('rol-value').textContent !== pedido) return; // ya se consultó otro
+  if (anillos) {
+    capaResalte = L.polygon(anillos.map((a) => a.map(([x, y]) => [y, x])), estilo).addTo(map);
+  } else if (lat && lng) {
+    capaResalte = L.circle([lat, lng], Object.assign({ radius: 9 }, estilo)).addTo(map);
+  }
+}
 
 // ---- Ventas (transferencias) del SII: Formulario 2890, publicado por comuna en el repositorio «lotes» ----
 // <comuna>/v<manzana // 100>.json = {"mz": {"pr": [[AAAAMMDD, pesos(, uf)], …]}}, de la más antigua a la más reciente.
@@ -2181,8 +2802,25 @@ function resumenVentas(lista) {
 }
 
 function showResult(data) {
-  playClickSound();
   document.getElementById('rol-value').textContent = data.rol || '—';
+  resaltarPredio(data);
+  // Material, calidad, año y m² desde el catastro de la comuna (si el sitio lo tiene)
+  // El catastro del sitio es solo de predios no agrícolas: un rol agrícola con el mismo número
+  // es otra propiedad (p. ej. 376-2 agrícola de Mariquina ≠ 376-2 urbano de calle Llaima)
+  const esAgricola = /AGR[IÍ]COLA/i.test(String(data.destinoDescripcion || ''));
+  if (data.comunaCodigo && data.rol && !esAgricola) {
+    cargarCatastro(data.comunaCodigo).then(() => {
+      if (document.getElementById('rol-value').textContent !== String(data.rol)) return; // ya se consultó otro punto
+      const det = document.getElementById('details');
+      det.querySelectorAll('.fila-catastro').forEach((e) => e.remove());
+      filasCatastro(datoCatastro(data.comunaCodigo, data.rol)).forEach(([et, v]) => {
+        const row = document.createElement('div');
+        row.className = 'fila-catastro';
+        row.innerHTML = `<dt>${escapeHtml(et)}</dt><dd>${escapeHtml(v)}</dd>`;
+        det.appendChild(row);
+      });
+    });
+  }
 
   if (data.comunaCodigo) {
     agregarCapaDeslindes(data.comunaCodigo);
@@ -2204,27 +2842,6 @@ function showResult(data) {
     row.innerHTML = `<dt>${label}</dt><dd>${value}</dd>`;
     details.appendChild(row);
   });
-
-  // Material, calidad, año, m² (y destino o avalúo si la consulta no los trae) desde el catastro del SII de la comuna.
-  // El catastro es solo de predios no agrícolas: un rol agrícola con el mismo número es otra propiedad.
-  const esAgricola = /AGR[IÍ]COLA/i.test(String(data.destinoDescripcion || ''));
-  if (data.comunaCodigo && data.rol && !esAgricola) {
-    cargarCatastro(data.comunaCodigo).then(() => {
-      if (document.getElementById('rol-value').textContent !== String(data.rol)) return; // ya se consultó otro punto
-      const c = datoCatastro(data.comunaCodigo, data.rol);
-      if (!c) return;
-      details.querySelectorAll('.fila-catastro').forEach((e) => e.remove());
-      const extra = [];
-      if (!String(data.destinoDescripcion || '').trim() && c.destinoCod) extra.push(['Destino', DESTINO_SII[c.destinoCod] || c.destinoCod]);
-      if (!(Number(data.valorTotal) > 0) && c.avaluo) extra.push(['Avalúo total', formatCLP(c.avaluo)]);
-      extra.concat(filasCatastro(c)).forEach(([et, v]) => {
-        const row = document.createElement('div');
-        row.className = 'fila-catastro';
-        row.innerHTML = `<dt>${escapeHtml(et)}</dt><dd>${escapeHtml(v)}</dd>`;
-        details.appendChild(row);
-      });
-    });
-  }
 
   // Últimas ventas inscritas de este rol (Formulario 2890 del SII)
   if (data.comunaCodigo && data.rol) {
@@ -2278,11 +2895,11 @@ function showResult(data) {
 // Roles con predio 90001, 90002, ... corresponden a unidades individuales
 // (deptos, bodegas, estacionamientos) dentro de un edificio acogido a la
 // Ley 19.537 de Copropiedad Inmobiliaria.
-// Los predios 90001… y 70001… son el polígono con que el mapa del SII dibuja un
+// Los predios 90001…, 80001… y 70001… son el polígono con que el mapa del SII dibuja un
 // conjunto en copropiedad (edificio o condominio): las unidades tienen roles propios
 // y no aparecen con ese número en la búsqueda por dirección.
 function esUnidadDeCopropiedad(propiedad) {
-  return !!propiedad && /^[79]0\d{3,}$/.test(propiedad);
+  return !!propiedad && /^[789]0\d{3,}$/.test(String(propiedad));
 }
 
 // ---- Modal "Unidades del edificio" ----
@@ -2294,6 +2911,8 @@ modalOverlay.addEventListener('click', (e) => {
 
 function cerrarModalUnidades() {
   modalOverlay.classList.remove('visible');
+  const m = modalOverlay.querySelector('.modal');
+  if (m) m.style.maxWidth = ''; // vuelve a su ancho normal
 }
 
 // A partir de una dirección de unidad ("AV OHIGGINS 1650 DP 205 EDIF LEBLON")
@@ -2332,9 +2951,808 @@ function direccionBase(direccion) {
 // cortando en el último grupo de dígitos.
 function separarCalleYNumero(texto) {
   const t = (texto || '').trim();
+  if (/^\d+$/.test(t)) return { calle: '', numero: t }; // solo la numeración
   const m = t.match(/^(.*?)\s+(\d+)\s*$/);
   if (!m) return { calle: t, numero: '' };
   return { calle: m[1].trim(), numero: m[2].trim() };
+}
+
+// ---- Plano esquemático del edificio ----
+// Con la dirección de cada unidad que entrega el SII ("HUERFANOS 1160 DP 504",
+// "... BX 12", "... EST 3 TO B") se deduce el tipo, el número, la torre y el piso, y se
+// dibuja un esquema: pisos de arriba abajo con sus unidades, el nivel de la calle y, bajo
+// él, bodegas y estacionamientos. No es un plano real: dentro de cada piso las unidades
+// van en orden de número, no en su posición física.
+// Formatos reales del SII (vistos en Ñuñoa, Santiago y Las Condes):
+//   "FCO DE VILLAGRA 327 DP B 1202 EDIFICIO ANDALUCIA."  → depto 1202 (piso 12) del edificio B
+//   "FCO DE VILLAGRA 327 BX A 215 BDA15 E.AST."          → estacionamiento 215 del edificio A
+//   "AV.APOQUINDO 4501 OF 1201 PISO 12"                  → oficina, piso explícito
+//   "AV.APOQUINDO 4501 BX 34 SB 2"                        → estacionamiento del subterráneo 2
+//   "AV.NUEVA PROVIDENCIA 2155 A DP 501 PISO 5"          → depto 501 de la torre A, piso 5
+//   "PROVIDENCIA 1104 OF 1201 12P", "SANTA ROSA 101 DP 1203 P12" → piso con P
+//   "MIGUEL CLARO 190 BX- 12 BD- 3", "SANTA ISABEL 517 BD 12 BX 30" → bodega/box combinados
+//   "PJ EL PELLIN 604 BL 3 DP 21 CERRO LAS CANTERAS I"   → block 3
+// Regiones: "AVDA DEL MAR 5500 A- 302 EDIFICIO NEOHAUS" (torre A), "HIPOLITO SALAS 89 E 12 B 4"
+// (E/ES estacionamiento, B/BO bodega), "AV ALEMANIA DP 1203 945 PISO 12" (la unidad antes del
+// número de calle), "PJE CALAIS 1550 DP. 31 EDIF. 3" (edificio 3 de un conjunto), "PISO - 1".
+// Una búsqueda trae a veces otras calles con el mismo número ("SAN MARTIN 32" trae
+// SAN ISIDRO 32, SAN FRANCISCO 32…) y la misma calle escrita de varias formas.
+// El tipo sale primero del destino que informa el SII (HABITACIONAL, OFICINA, BODEGA Y
+// ALMACENAJE, ESTACIONAMIENTO, COMERCIO) y, si no viene, de la sigla: DP/D departamento,
+// OF oficina, LC local, BD bodega, BX/EST estacionamiento (BX es "box").
+const SIGLAS_UNIDAD = [
+  { tipo: 'depto', re: 'DP|DPTO|DEPTO|DEP|DEPARTAMENTO|D' },
+  { tipo: 'oficina', re: 'OF|OFIC|OFICINA|O' },
+  { tipo: 'local', re: 'LC|LOC|LOCAL' },
+  { tipo: 'bodega', re: 'BD|BOD|BODEGA|BG|BO|B' },
+  { tipo: 'estac', re: 'BXOF|BX|BOX|EST|ESTAC|ESTACIONAM|ESTACIONAMIENTO|BIC|BICI|ES|E' },
+  { tipo: 'casa', re: 'CS|CASA' }
+];
+// [letra] SIGLA [letra] NÚMERO: "DP B 1202", "A DP 501", "BX- 12", "DP 1202"
+// (las siglas más largas primero, para que "DPTO" no se lea como "DP"; "BXE 32" = box E 32)
+const SIGLAS_ORDEN = SIGLAS_UNIDAD.flatMap((x) => x.re.split('|')).sort((a, b) => b.length - a.length).join('|');
+const RE_UNIDAD = new RegExp('(?:^|\\s)(?:-?([A-Z])\\s+)?(' + SIGLAS_ORDEN + ')([A-Z])?[.\\-]?\\s*(?:([A-Z]{1,2})-?\\s*-?\\s+)?(-?\\d+[A-Z]?)\\b', 'g');
+// La primera sigla válida: una sigla de una letra no lleva otra letra pegada ("ED. 3" no es "E" + "D")
+function buscarUnidad(texto) {
+  for (const m of texto.matchAll(RE_UNIDAD)) {
+    if (m[2].length === 1 && m[3]) continue;
+    return m;
+  }
+  return null;
+}
+const SIGLAS_LARGAS = new Set(SIGLAS_UNIDAD.flatMap((x) => x.re.split('|')).filter((x) => x.length >= 2));
+// Nombres según el destino del SII (no se distingue casa de departamento: ambos son habitacional)
+const NOMBRE_TIPO = { depto: 'Habitacional', oficina: 'Oficina', local: 'Comercio', bodega: 'Bodega', estac: 'Estacionamiento', otro: 'Otro destino' };
+
+function tipoPorDestino(destino) {
+  const d = String(destino || '').toUpperCase();
+  if (/ESTACION/.test(d)) return 'estac';
+  if (/BODEGA/.test(d)) return 'bodega';
+  if (/OFICINA/.test(d)) return 'oficina';
+  if (/COMERCIO/.test(d)) return 'local';
+  if (/HABITAC/.test(d)) return 'depto';
+  return '';
+}
+
+// Separa "FCO DE VILLAGRA 327 BD A 103 EDIFICIO ASTURIAS" en calle ("FCO DE VILLAGRA"),
+// número de calle ("327") y el resto (la unidad). El número de calle es el primer número que
+// va después de una palabra (no "4" de "4 ORIENTE" ni "21" de "21 DE MAYO") y al que sigue
+// una sigla de unidad, una letra sola o nada; si ninguno cumple, el primero.
+const RE_SIGLA_SIGUIENTE = new RegExp('^(?:(?:' + SIGLAS_UNIDAD.map((x) => x.re).join('|') + ')[A-Z]?|PISO|PISOS|TO|TORRE|BL|BLOCK|ED|EDIF|EDIFICIO|[A-Z])\\.?$');
+function partirDireccion(dir) {
+  const t = dir.split(' ');
+  const cand = [];
+  let hayLetras = false;
+  t.forEach((tok, i) => {
+    if (/^\d+$/.test(tok)) {
+      const sig = (t[i + 1] || '').replace(/[.,]/g, '');
+      if (hayLetras && sig !== 'DE' && sig !== 'DEL') cand.push(i);
+    } else if (/[A-ZÑ]/.test(tok)) hayLetras = true;
+  });
+  // Un número que va justo después de una sigla es de la unidad, no de la calle
+  // ("AV ALEMANIA DP 1203 945 PISO 12": la calle es AV ALEMANIA 945)
+  const limpio = (tok) => (tok || '').replace(/^[.\-]+|[.\-]+$/g, '');
+  const deCalle = cand.filter((k) => !SIGLAS_LARGAS.has(limpio(t[k - 1])));
+  if (!deCalle.length) return { calle: dir, numero: '', resto: '' };
+  // (también si le sigue otro número: "GRAL BULNES 123 24" es el 24 del 123)
+  const sigue = (k) => limpio(t[k + 1]);
+  // El número de calle es el PRIMERO después del nombre ("SAN DIEGO 313 BXOF 6" es el 313,
+  // aunque "BXOF" no sea una sigla conocida). Solo se salta un número corto seguido de una
+  // palabra cuando después viene otro número: es parte del nombre ("AV 1 NORTE 555",
+  // "CALLE 5 ORIENTE 1234"), y también "10 OTE", "2 PONIENTE"…
+  const parteDelNombre = (k, pos) => pos < deCalle.length - 1 && sigue(k) && /^[A-ZÑ]{3,}$/.test(sigue(k)) &&
+    !RE_SIGLA_SIGUIENTE.test(sigue(k)) && !SIGLAS_LARGAS.has(sigue(k)) &&
+    (t[k].length <= 2 || /^(NORTE|SUR|ORIENTE|PONIENTE|OTE|PTE)$/.test(sigue(k)));
+  let i = deCalle.find((k, pos) => !parteDelNombre(k, pos)) ?? deCalle[0];
+  // "PTE 7189 RESULTANTE 1", "1450 LOTE 3": el número de lote no es el de la calle
+  if (i !== deCalle[0] && /^(RESULTANTE|RES|LOTE|LT|SITIO|ST|PARCELA|PC|HIJUELA|RESTO)$/.test(limpio(t[i - 1]))) i = deCalle[0];
+  // Si la unidad viene antes del número de calle, pasa al resto
+  const j = t.findIndex((tok, k) => k < i && SIGLAS_LARGAS.has(limpio(tok)) && /^\d/.test(t[k + 1] || ''));
+  const fin = j > 0 ? j : i;
+  // Dos números de calle ("LOS ALIAGA 531 - 557 BD 1", "531 557 BX 74"): unidades comunes de dos
+  // edificios; quedan aparte, con los dos números
+  const sig1 = t[i + 1], sig2 = t[i + 2], sig3 = t[i + 3];
+  if (sig1 === '-' && /^\d+$/.test(sig2 || '')) {
+    return { calle: t.slice(0, fin).join(' '), numero: t[i] + '-' + sig2, resto: t.slice(fin, i).concat(t.slice(i + 3)).join(' ') };
+  }
+  if (/^\d+$/.test(sig1 || '') && sig2 && SIGLAS_LARGAS.has(limpio(sig2)) && /^\d/.test(sig3 || '') && sig1.length >= 2 && Math.abs(parseInt(sig1, 10) - parseInt(t[i], 10)) < 200) {
+    return { calle: t.slice(0, fin).join(' '), numero: t[i] + '-' + sig1, resto: t.slice(fin, i).concat(t.slice(i + 2)).join(' ') };
+  }
+  return { calle: t.slice(0, fin).join(' '), numero: t[i], resto: t.slice(fin, i).concat(t.slice(i + 1)).join(' ') };
+}
+
+function clasificarUnidad(u) {
+  // Número pegado a la calle ("TORO MAZOTTE76", "PTE.7189RESULTANTE"): se separa, para que
+  // la unidad quede con su número de calle
+  const dir = String(u.direccion || '').toUpperCase().replace(/\s+/g, ' ').trim()
+    .replace(/([A-ZÑ]{3,}\.?)(\d)/g, '$1 $2').replace(/(\d)([A-ZÑ]{3,})/g, '$1 $2');
+  const partes = partirDireccion(dir);
+  const resto = partes.resto;
+  let tipo = '', numero = '', letra = '';
+  const m = buscarUnidad(resto);
+  const guion = !m && resto.match(/(?:^|\s)([A-Z])-\s*(\d+[A-Z]?)\b/); // "A- 302": torre A, unidad 302
+  if (guion) { letra = guion[1]; numero = guion[2]; }
+  if (m) {
+    const sigla = SIGLAS_UNIDAD.find((x) => new RegExp('^(?:' + x.re + ')$').test(m[2]));
+    tipo = sigla ? sigla.tipo : '';
+    letra = m[1] || m[3] || m[4] || '';
+    numero = m[5];
+  } else if (!guion) {
+    const n = resto.match(/^(-?\d+[A-Z]?)\b/);
+    if (n) numero = n[1];
+  }
+  // "EDIF. 3" en un conjunto de varios edificios: hace de letra
+  const edifNum = resto.match(/\bEDIF(?:ICIO)?\.?\s*(\d{1,2})\b/) || resto.match(/\bEDIF\.?\s*([IVX]{1,4})\b/) ||
+    resto.match(/\bEDIF([IVX]{1,4})\b/); // "EDIF. 3", "EDIF III", "EDIFIII DPTO 44" (edificio III)
+  if (!letra && edifNum) letra = 'Edif. ' + edifNum[1];
+  const tipoSigla = tipo;
+  tipo = tipoPorDestino(pick(u, ['destinoDescripcion', 'destino', 'DESTINO', 'destinoPredio'])) || tipo || 'otro';
+  // Sin destino del SII, "CASA" también es habitacional (no se distingue casa de departamento)
+  if (tipo === 'casa') tipo = 'depto';
+  // Torre o bloque explícito; si no, la letra que va junto a la sigla ("DP B 1202")
+  const torreM = resto.match(/\b(?:TO|TORRE|TR|BL|BLOCK|BLOQUE|BLQ)\.?\s+([A-Z0-9]{1,3})\b/);
+  // Nombre del edificio, si viene completo ("EDIFICIO ANDALUCIA"); las abreviaturas
+  // ("E.ANDA", "E.AST.") no sirven para agrupar, pero la letra sí
+  const nombreM = resto.match(/\b(EDIFICIO|EDIF|ED|CONDOMINIO|CODOMINIO|COND)\.?\s+([A-ZÑÁÉÍÓÚ][A-ZÑÁÉÍÓÚ .'-]{2,}?)\.?\s*$/);
+  const nombre = nombreM ? nombreM[2].trim() : '';
+  const esCondominio = nombreM ? /^CO/.test(nombreM[1]) : false;
+  // Etapa de un conjunto ("2A ETAPA", "ETAPA 3", "SEGUNDA ETAPA"): cada etapa es otro edificio
+  const ORD = { PRIMERA: 1, SEGUNDA: 2, TERCERA: 3, CUARTA: 4, QUINTA: 5 };
+  const etM = resto.match(/\b(\d+)\s*[AªO°]?\s*ETAPA\b/) || resto.match(/\bETAPA\s*(\d+|[A-Z])\b/) || resto.match(/\b(PRIMERA|SEGUNDA|TERCERA|CUARTA|QUINTA)\s+ETAPA\b/);
+  const etapa = etM ? String(ORD[etM[1]] || etM[1]) : '';
+  // Nombre sin prefijo al final ("AV ANGAMOS 0436 DP 12 EL OLIVO", "... OCEANIC II"): lo que
+  // queda después de la unidad, sin pisos, subterráneos, torres, etapas, números ni letras sueltas
+  let libre = '';
+  if (!nombre) {
+    const desde = m ? resto.indexOf(m[0].trim()) + m[0].trim().length : (guion ? resto.indexOf(guion[0].trim()) + guion[0].trim().length : 0);
+    libre = resto.slice(Math.max(0, desde))
+      .replace(/\b(?:PISOS?|P|SB|SS|SUB|SUBT|SUBTERR|SUBTERRANEO|SUBSUELO|NIVEL|TO|TORRE|TR|BL|BLOCK|BLOQUE|BLQ|ETAPA|PRIMER|SEGUNDO|TERCER|PRIMERA|SEGUNDA|TERCERA)\b\.?\s*-?\s*[A-Z0-9]{0,3}\b/g, ' ')
+      .replace(new RegExp('\\b(?:' + SIGLAS_ORDEN + ')\\b[.\\-]?\\s*-?\\s*\\d*', 'g'), ' ')
+      .replace(/[^A-ZÑ ]/g, ' ').split(/\s+/).filter((w) => w.length >= 2 || /^[IVX]$/.test(w)).join(' ').trim();
+    if (!/[A-ZÑ]{3}/.test(libre)) libre = '';
+  }
+  const nEnt = parseInt(numero, 10);
+  let piso = null;
+  let pisoM = resto.match(/\bPISOS?\.?\s*(-?)\s*(\d+)\b/);
+  if (pisoM) pisoM = [pisoM[0], pisoM[1] + pisoM[2]];
+  else pisoM = resto.match(/\bP\.?(\d+)\b/) || resto.match(/\bP\.\s+(\d+)\b/) || resto.match(/\b(\d+)\s*P\b/);
+  const ORD_SUB = { PRIMER: 1, SEGUNDO: 2, TERCER: 3, CUARTO: 4 };
+  const subPal = resto.match(/\b(PRIMER|SEGUNDO|TERCER|CUARTO)\s+SUBT/);
+  const subM = resto.match(/\b(?:SB|SS|SUB|SUBT|SUBTERR|SUBTERRANEO|SUBSUELO|NIVEL)\.?\s*-?(\d+)\b/) ||
+    (subPal ? [null, String(ORD_SUB[subPal[1]])] : null);
+  if (tipo === 'bodega' || tipo === 'estac') {
+    if (subM) piso = -parseInt(subM[1], 10);
+    else if (pisoM) piso = parseInt(pisoM[1], 10);
+    // 215 → subterráneo 2 (solo con 3 cifras y hasta el 6º subterráneo: "BD 1104" no es del subterráneo 11)
+    else if (!isNaN(nEnt) && Math.abs(nEnt) >= 100 && Math.abs(nEnt) < 700) piso = -Math.trunc(Math.abs(nEnt) / 100);
+  } else if (pisoM) piso = parseInt(pisoM[1], 10);
+  else if (!isNaN(nEnt) && Math.abs(nEnt) >= 100) piso = Math.trunc(nEnt / 100);
+  else if (tipo === 'local') piso = 1;
+  const pisoExplicito = !!pisoM;
+  return {
+    tipo, numero, letra, nombre, libre, esCondominio, etapa, piso, pisoExplicito, n: isNaN(nEnt) ? Infinity : nEnt,
+    torre: torreM ? torreM[1] : '',
+    calle: partes.calle, numCalle: partes.numero
+  };
+}
+
+// ¿Dos maneras de escribir la misma calle? "FCO DE VILLAGRA" = "FCO. DE VILLAGRA" = "FO DE
+// VILLAGRA"; "V MACKENNA PTE" = "VICUNA MACKENNA PONIENTE"; "SN FRANCISCO" = "SAN FRANCISCO";
+// pero "PROVIDENCIA" ≠ "NUEVA PROVIDENCIA" y "SAN ISIDRO" ≠ "SAN FRANCISCO". Cada palabra
+// larga de una debe estar en la otra (igual, una empieza con la otra, o la otra la abrevia
+// con su inicial); las palabras cortas (iniciales, "DE", "AV") no obligan.
+const ABREV_CALLE = { SN: 'SAN', STA: 'SANTA', STO: 'SANTO', FCO: 'FRANCISCO', GRAL: 'GENERAL', PDTE: 'PRESIDENTE',
+  PTE: 'PONIENTE', OTE: 'ORIENTE', NVA: 'NUEVA', NVO: 'NUEVO', ALTE: 'ALMIRANTE', LIB: 'LIBERTADOR', MONS: 'MONSENOR', CAP: 'CAPITAN' };
+const TITULOS_CALLE = new Set(['GENERAL', 'PRESIDENTE', 'CORONEL', 'ALMIRANTE', 'CAPITAN', 'TENIENTE', 'DOCTOR', 'PADRE', 'OBISPO', 'MONSENOR', 'SARGENTO', 'COMANDANTE', 'MARISCAL', 'INGENIERO', 'PROFESOR']);
+const SOBRAN_CALLE = new Set(['AV', 'AVDA', 'AVENIDA', 'PJ', 'PJE', 'PASAJE', 'CALLE', 'DE', 'DEL', 'LA', 'LAS', 'LOS', 'EL', 'Y']);
+function palabrasCalle(c) {
+  return String(c || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.,]/g, ' ')
+    .split(/\s+/).filter(Boolean).map((w) => ABREV_CALLE[w] || w).filter((w) => !SOBRAN_CALLE.has(w));
+}
+// Errores de tipeo del SII ("ELEUTERO" por "ELEUTERIO", "MAZOTE" por "MAZOTTE"): palabras
+// largas que difieren en una letra (dos si tienen 8 o más)
+function distanciaLetras(a, b) {
+  const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = t;
+    }
+  }
+  return d[b.length];
+}
+function casiIgual(o, w) {
+  const corta = Math.min(o.length, w.length), larga = Math.max(o.length, w.length);
+  if (corta < 5 || o[0] !== w[0]) return false;
+  return distanciaLetras(o, w) <= (larga >= 8 ? 2 : 1);
+}
+function mismaCalle(a, b) {
+  if (a === b) return true;
+  const A = palabrasCalle(a), B = palabrasCalle(b);
+  const abrevia = (o, w) => { // "BDO" abrevia "BERNARDO": misma inicial y sus letras en orden
+    if (o.length > 4 || o.length >= w.length || o[0] !== w[0]) return false;
+    let i = 0;
+    for (const ch of w) if (ch === o[i]) i++;
+    return i === o.length;
+  };
+  const calza = (w, otras) => otras.some((o) => o === w || abrevia(o, w) || casiIgual(o, w) || (o.length >= 3 && (w.startsWith(o) || o.startsWith(w))) ||
+    (Math.abs(o.length - w.length) <= 2 && (w.includes(o) || o.includes(w)) && Math.min(o.length, w.length) >= 4) ||
+    (o.length <= 2 && o[0] === w[0]));
+  // Títulos que a veces se omiten ("GRAL BULNES" = "BULNES") no obligan
+  const largas = (L) => L.filter((w) => w.length >= 4 && !TITULOS_CALLE.has(w));
+  if (!largas(A).length && !largas(B).length) return A.join(' ') === B.join(' ') && A.length > 0; // "AVDA.DEL MAR" = "AV DEL MAR"
+  return largas(A).every((w) => calza(w, B)) && largas(B).every((w) => calza(w, A)) && (largas(A).length + largas(B).length > 0);
+}
+
+// ¿Dos maneras de escribir el mismo nombre de edificio? "NVO CENTRO" = "NUEVO CENTRO",
+// "ALAMEDA OF" = "ALAMEDA OFICINAS", "ASTU" = "ASTURIAS"; pero "OCEANIC I" ≠ "OCEANIC II".
+// Misma cantidad de palabras (sin "DE", "EL"…) y cada una igual, cortada o abreviada.
+function abreviaPalabra(o, w) {
+  if (o === w) return true;
+  if (/^[IVX]+$/.test(o) || /^[IVX]+$/.test(w)) return false;
+  if (o.length > w.length) [o, w] = [w, o];
+  if (o.length >= 2 && w.startsWith(o)) return true;
+  if (o.length > 4 || o[0] !== w[0]) return false; // "NVO" abrevia "NUEVO": inicial y letras en orden
+  let i = 0;
+  for (const ch of w) if (ch === o[i]) i++;
+  return i === o.length;
+}
+function mismoNombre(a, b) {
+  if (a === b) return true;
+  const A = palabrasCalle(a), B = palabrasCalle(b);
+  return A.length > 0 && A.length === B.length && A.every((w, i) => abreviaPalabra(w, B[i]));
+}
+
+// Un grupo chico (pocas unidades) cuyos roles caen entre los de otro grupo de la misma
+// manzana es parte de ese edificio: el SII numera los roles de un edificio seguidos
+// ("262-133 … ED NVO CENTRO" entre "262-132" y "262-135 … EDIF NUEVO CENTRO").
+function unirPorRoles(grupos, puedeMoverse = () => true) {
+  const rolDe = (x) => { const r = String((x.u && x.u.rol) || '').split('-'); return { m: r[0], p: parseInt(r[1], 10) }; };
+  const claves = Object.keys(grupos);
+  const rango = {};
+  claves.forEach((k) => {
+    const rs = grupos[k].map(rolDe).filter((r) => r.m && isFinite(r.p) && !esUnidadDeCopropiedad(r.p));
+    const ms = new Set(rs.map((r) => r.m));
+    if (rs.length && ms.size === 1) rango[k] = { m: rs[0].m, min: Math.min(...rs.map((r) => r.p)), max: Math.max(...rs.map((r) => r.p)), n: grupos[k].length };
+  });
+  claves.forEach((k) => {
+    const g = grupos[k];
+    if (!g || !rango[k] || g.length > 3 || !puedeMoverse(k)) return;
+    const destino = claves.find((o) => o !== k && grupos[o] && rango[o] && rango[o].n >= 10 && rango[o].m === rango[k].m &&
+      rango[k].min >= rango[o].min && rango[k].max <= rango[o].max);
+    if (destino) { grupos[destino].push(...g); delete grupos[k]; }
+  });
+}
+
+// En muchos edificios de regiones los deptos van con piso + una cifra: el 21 es el 1 del
+// piso 2, el 93 del piso 9 y el 121 del piso 12. Se reconoce porque casi todos los números
+// tienen 2 cifras y la última nunca es 0 (en una numeración corrida, 1, 2… 60, sí hay ceros).
+function pisosDeDosCifras(g) {
+  const deptos = g.filter((x) => (x.tipo === 'depto' || x.tipo === 'oficina') && !x.pisoExplicito && isFinite(x.n) && x.n >= 10);
+  if (deptos.length < 6) return;
+  const dos = deptos.filter((x) => x.n < 100);
+  const ceros = dos.filter((x) => x.n % 10 === 0).length;
+  const maxFinal = Math.max(...dos.map((x) => x.n % 10));
+  if (dos.length > deptos.length / 2 && ceros <= dos.length * 0.05 && maxFinal <= 8) {
+    deptos.forEach((x) => { x.piso = Math.trunc(x.n / 10); });
+  }
+}
+
+// Edificios del resultado: uno por número de calle (la calle puede venir escrita de varias
+// formas: "FCO DE VILLAGRA", "FCO. DE VILLAGRA"; se usa la más repetida) y, dentro, uno por letra
+// ("DP A …", "DP B …") o, si no hay letras, por nombre completo de edificio. El nombre
+// que se muestra es el más repetido entre sus unidades.
+function agruparEdificios(items) {
+  // Mismo número y calle "equivalente" (ver mismaCalle) = mismo edificio
+  const porCalle = {};
+  const variantes = []; // { num, calles: [..], clave }
+  items.forEach((x) => {
+    let v = variantes.find((w) => w.num === x.numCalle && w.calles.some((c) => mismaCalle(c, x.calle)));
+    if (!v) { v = { num: x.numCalle, calles: [], clave: x.numCalle + '|' + variantes.length }; variantes.push(v); }
+    if (!v.calles.includes(x.calle)) v.calles.push(x.calle);
+    (porCalle[v.clave] = porCalle[v.clave] || []).push(x);
+  });
+  // Mismo número de calle aunque el nombre venga muy mal escrito: si los roles de ambas
+  // variantes son de la misma manzana y van seguidos o intercalados, es el mismo edificio
+  // ("524-58 ELEUTERO RAMIREZ 1070 DP 504" junto a "524-57 … ELEUTERIO RAMIREZ 1070 …")
+  const rangoDe = (lista) => {
+    const rs = lista.map((x) => String((x.u && x.u.rol) || '').split('-')).map((r) => ({ m: r[0], p: parseInt(r[1], 10) }))
+      .filter((r) => r.m && isFinite(r.p) && !esUnidadDeCopropiedad(r.p));
+    const ms = new Set(rs.map((r) => r.m));
+    return rs.length && ms.size === 1 ? { m: rs[0].m, min: Math.min(...rs.map((r) => r.p)), max: Math.max(...rs.map((r) => r.p)) } : null;
+  };
+  let unio = true;
+  while (unio) {
+    unio = false;
+    for (const a of variantes) {
+      if (!porCalle[a.clave] || !a.num) continue;
+      for (const b of variantes) {
+        if (b === a || !porCalle[b.clave] || b.num !== a.num) continue;
+        const ra = rangoDe(porCalle[a.clave]), rb = rangoDe(porCalle[b.clave]);
+        if (!ra || !rb || ra.m !== rb.m) continue;
+        const hueco = Math.max(ra.min, rb.min) - Math.min(ra.max, rb.max); // ≤ 0: se intercalan
+        if (hueco > 3) continue;
+        porCalle[a.clave].push(...porCalle[b.clave]);
+        delete porCalle[b.clave];
+        b.calles.forEach((c) => { if (!a.calles.includes(c)) a.calles.push(c); });
+        unio = true;
+      }
+    }
+  }
+  const masRepetido = (valores) => {
+    const c = {};
+    valores.filter(Boolean).forEach((v) => { c[v] = (c[v] || 0) + 1; });
+    return (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [''])[0];
+  };
+  // UN edificio por número de calle: lo que viene después ("DP A", "DP B", "V FREI",
+  // "EDIFICIO JAPON", "2A ETAPA"…) no separa edificios. Las letras y etapas, si casi todas
+  // las unidades las traen, se muestran como columnas (torres) dentro del mismo plano.
+  const edificios = [];
+  Object.keys(porCalle).sort((a, b) => a.localeCompare(b, 'es', { numeric: true })).forEach((clave) => {
+    const lista = porCalle[clave];
+    const calle = (masRepetido(lista.map((x) => x.calle)) + ' ' + (lista[0].numCalle || '')).trim();
+    const nombres = [...new Set(lista.map((x) => x.nombre).filter(Boolean))].sort((a, b) => b.length - a.length);
+    const canon = {};
+    nombres.forEach((n) => { canon[n] = nombres.find((m) => mismoNombre(m, n)) || n; });
+    lista.forEach((x) => { if (x.nombre) x.nombre = canon[x.nombre]; });
+    const conLetra = lista.filter((x) => x.letra).length;
+    let porLetra = false;
+    if (conLetra >= lista.length * 0.5) {
+      // Unidades sin letra pero con el nombre de una de las letras: van con esa letra
+      const nombreDe = {};
+      [...new Set(lista.map((x) => x.letra).filter(Boolean))].forEach((l) => {
+        nombreDe[l] = masRepetido(lista.filter((x) => x.letra === l).map((x) => x.nombre));
+      });
+      lista.forEach((x) => {
+        if (!x.letra && x.nombre) {
+          const l = Object.keys(nombreDe).find((k) => nombreDe[k] && (nombreDe[k].startsWith(x.nombre) || x.nombre.startsWith(nombreDe[k]) || mismoNombre(nombreDe[k], x.nombre)));
+          if (l) x.letra = l;
+        }
+      });
+      // Columna por letra, con su nombre si lo tiene ("A · Edificio Andalucia")
+      const titL = (t) => t.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()).replace(/\b[IVX]+\b/gi, (r) => r.toUpperCase());
+      const etiqueta = {};
+      Object.keys(nombreDe).forEach((l) => {
+        const nom = masRepetido(lista.filter((x) => x.letra === l).map((x) => x.nombre));
+        etiqueta[l] = nom ? l + ' · Edificio ' + titL(nom) : l;
+      });
+      lista.forEach((x) => { if (!x.torre && x.letra) x.torre = etiqueta[x.letra] || x.letra; });
+      porLetra = true;
+    } else if (lista.filter((x) => x.etapa).length >= lista.length * 0.5) {
+      lista.forEach((x) => { if (!x.torre && x.etapa) x.torre = 'Etapa ' + x.etapa; });
+    }
+    // Nombre en el título solo si lo trae una buena parte de las unidades
+    const cuenta = {};
+    lista.forEach((x) => { if (x.nombre) cuenta[x.nombre] = (cuenta[x.nombre] || 0) + 1; });
+    const tops = Object.entries(cuenta).filter(([, n]) => n >= lista.length * (porLetra ? 0.7 : 0.3)).sort((a, b) => b[1] - a[1]);
+    const tit = (t) => t.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()).replace(/\b[IVX]+\b/gi, (r) => r.toUpperCase());
+    let titulo = calle;
+    if (tops.length === 1) {
+      const cond = lista.filter((x) => x.nombre === tops[0][0] && x.esCondominio).length > tops[0][1] / 2;
+      titulo += ' · ' + (cond ? 'Condominio ' : 'Edificio ') + tit(tops[0][0]);
+    }
+    pisosDeDosCifras(lista);
+    edificios.push({ titulo, items: lista });
+  });
+  // Entre edificios: solo una unidad SIN número de calle reconocible ("TORO MAZOTTE76") puede
+  // pasar al edificio cuyos roles la rodean. Unidades con otro número de calle son siempre
+  // otro edificio, aunque sus roles queden entremedio (en una búsqueda por calle completa,
+  // las casas y edificios de una misma manzana tienen roles mezclados)
+  const porTitulo = {};
+  edificios.forEach((e, i) => { porTitulo[i] = e.items; });
+  const sinNumero = (items) => items.every((x) => !x.numCalle);
+  unirPorRoles(porTitulo, (k) => sinNumero(porTitulo[k]));
+  return edificios.filter((e, i) => porTitulo[i]);
+}
+
+// Copropiedades de hasta este número de unidades: los avalúos se piden solos al abrir el
+// plano. En las más grandes, con el botón "Avalúos" de cada piso o fila.
+const AVALUOS_AUTOMATICOS_HASTA = 30;
+
+// Avalúos ya consultados: se recuerdan 30 días en este navegador (cambian cada semestre),
+// así al volver a abrir una copropiedad aparecen al instante y sin consultar al SII
+const AVALUOS_KEY = 'avaluos-v1';
+let avaluosLocal = null;
+function leerAvaluosLocal() {
+  if (avaluosLocal) return avaluosLocal;
+  try { avaluosLocal = JSON.parse(localStorage.getItem(AVALUOS_KEY) || '{}') || {}; } catch (e) { avaluosLocal = {}; }
+  return avaluosLocal;
+}
+function avaluoGuardado(comuna, rol) {
+  const e = leerAvaluosLocal()[comuna + ':' + rol];
+  return e && Date.now() - e[1] < 30 * 86400000 ? e[0] : 0;
+}
+let guardadoPendiente = null;
+function guardarAvaluo(comuna, rol, v) {
+  const m = leerAvaluosLocal();
+  m[comuna + ':' + rol] = [v, Date.now()];
+  clearTimeout(guardadoPendiente);
+  guardadoPendiente = setTimeout(() => {
+    try {
+      const claves = Object.keys(m);
+      if (claves.length > 20000) claves.sort((a, b) => m[a][1] - m[b][1]).slice(0, claves.length - 15000).forEach((k) => delete m[k]);
+      localStorage.setItem(AVALUOS_KEY, JSON.stringify(m));
+    } catch (e) { /* sin almacenamiento: no pasa nada */ }
+  }, 500);
+}
+
+// "$85,3 M" para mostrar bajo el número de la unidad
+function avaluoCorto(v) {
+  if (!(v > 0)) return '';
+  if (v >= 1e9) return '$' + (v / 1e9).toLocaleString('es-CL', { maximumFractionDigits: 2 }) + ' mil M';
+  return '$' + (v / 1e6).toLocaleString('es-CL', { maximumFractionDigits: v < 1e8 ? 1 : 0 }) + ' M';
+}
+
+function construirPlanoEdificio(unidades, alElegir, comunaCodigo) {
+  // m² construidos de cada unidad, del catastro del SII (ya cargado antes de mostrar resultados)
+  const items = unidades.map((u) => {
+    const c = datoCatastro(comunaCodigo || u.comuna, u.rol || `${u.manzana}-${u.predio}`);
+    return { u, ...clasificarUnidad(u), m2: (c && c.m2) || 0, avCat: (c && c.avaluo) || 0 };
+  });
+  const cont = document.createElement('div');
+  cont.className = 'plano';
+  const muchas = items.length > AVALUOS_AUTOMATICOS_HASTA;
+
+  // ---- Avalúos: el SII los da unidad por unidad (getPredioNacional), así que se piden
+  // DE A UNO y con un segundo entre consultas, para no saturarlo. Si el SII pide esperar
+  // (429), se espera 10 s, 20 s y 40 s; si sigue, se deja de pedir y se avisa. ----
+  const estadoAv = document.createElement('p');
+  estadoAv.className = 'plano-av-estado';
+  estadoAv.hidden = true;
+  const cola = [];
+  let trabajando = false, detenerAv = false, hechos = 0, totalPedidos = 0, ultimaConsulta = 0;
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Fila de cuadrados de cada piso: uno por unidad, de área igual a sus m² construidos
+  // (catastro del SII), con una sola escala para todo el plano.
+  const LADO_MAX_M2 = 150;
+  const principalesPorEdif = {};
+  const notaCuadros = document.createElement('p');
+  notaCuadros.className = 'plano-cuadros-nota';
+  notaCuadros.hidden = true;
+  notaCuadros.textContent = 'Cada unidad es un cuadrado cuya área es su superficie construida según el catastro del SII, '
+    + 'con una misma escala para todo el plano (departamentos, casas, bodegas y estacionamientos se pueden comparar entre '
+    + 'sí). Al medio va el número de la unidad, arriba los m² y abajo el avalúo; en los cuadrados chicos, los m² y el avalúo '
+    + 'quedan por fuera. Las unidades sin superficie en el catastro se muestran con borde punteado y un tamaño fijo.';
+  let redibujoPendiente = false;
+  // Si una fila de cuadrados no cabe, la ventana se ensancha lo necesario (hasta el ancho
+  // de la pantalla); si ni así cabe, los cuadrados pasan a otra línea.
+  // Se calcula cuánto mide cada fila de cuadrados completa (suma de los lados) y cuánto
+  // espacio tiene en su piso; si a alguna le falta, la ventana se ensancha esa diferencia.
+  const ajustarAnchoModal = (vuelta = 0) => {
+    const modal = cont.closest('.modal');
+    if (!modal || cont.hidden || !cont.isConnected) return;
+    const maximo = window.innerWidth - 32;
+    let falta = 0;
+    // Cada piso: suma de los anchos de sus cuadrados (y del botón Avalúos) más los espacios
+    cont.querySelectorAll('.plano-unidades').forEach((fila) => {
+      const hijos = [...fila.children];
+      const natural = hijos.reduce((a, c) => a + c.offsetWidth, 0) + 3 * Math.max(0, hijos.length - 1) + 6;
+      falta = Math.max(falta, natural - fila.clientWidth);
+    });
+    const ancho = modal.offsetWidth;
+    const llegoAlMaximo = ancho >= maximo - 1;
+    // Si ni con todo el ancho de la pantalla cabe, los cuadrados pasan a otra línea (flex-wrap)
+    if (falta > 0 && !llegoAlMaximo) {
+      modal.style.maxWidth = Math.min(maximo, ancho + falta + 4) + 'px';
+      // Al ensancharse, los botones de las unidades se reacomodan: se vuelve a medir
+      if (vuelta < 3) requestAnimationFrame(() => ajustarAnchoModal(vuelta + 1));
+    }
+  };
+  const redibujarCuadros = () => {
+    if (redibujoPendiente) return;
+    redibujoPendiente = true;
+    requestAnimationFrame(() => {
+      redibujoPendiente = false;
+      requestAnimationFrame(() => ajustarAnchoModal(0));
+      // Cada dirección (edificio) tiene su escala, y dentro de ella las bodegas y los
+      // estacionamientos tienen una propia (si no, al lado de los departamentos quedan
+      // diminutos): el mayor avalúo de cada grupo es su cuadrado más grande
+      // Las casas (direcciones con una sola unidad, o unidades sin número de depto) comparten
+      // UNA escala entre todas las del resultado: al buscar una calle, el tamaño de cada casa
+      // se compara con el de las demás casas de la calle. Las unidades de una copropiedad
+      // (departamentos) siguen con la escala de su propio edificio.
+      // Escala única y real: el lado de cada unidad es proporcional a la raíz de sus m²
+      // construidos. Por defecto 7 px por metro (49 m² = 49 px de lado); si la unidad más
+      // grande no cabe en LADO_MAX_M2, se achica la escala de todo el plano por igual.
+      const maxM2 = items.reduce((a, x) => Math.max(a, x.m2 || 0), 0);
+      const pxPorMetro = maxM2 ? Math.min(7, LADO_MAX_M2 / Math.sqrt(maxM2)) : 0;
+      notaCuadros.hidden = !maxM2;
+      const filasConChicos = new Set();
+      items.forEach((x) => {
+        const b = x.btn;
+        if (!b) return;
+        const lado = x.m2 > 0 && pxPorMetro ? Math.max(6, pxPorMetro * Math.sqrt(x.m2)) : 46;
+        b.style.width = b.style.height = lado.toFixed(1) + 'px';
+        b.classList.toggle('sin-m2', !(x.m2 > 0));
+        const chico = lado < 46;
+        b.classList.toggle('chico', chico);
+        b.style.margin = '';
+        if (chico && b.parentElement) filasConChicos.add(b.parentElement);
+        // Los m² y el avalúo de un cuadrado chico van por fuera: se le da margen a los lados
+        // para que esos textos no se monten sobre los cuadrados vecinos
+        if (chico) {
+          // (estimado por largo del texto: el plano puede estar oculto y no se puede medir)
+          const ancho = Math.max(...[...b.querySelectorAll('.u-m2, .u-av')].map((e) => e.textContent.length * 5));
+          const m = Math.max(0, (ancho - lado) / 2 + 1);
+          if (m) b.style.margin = '0 ' + m.toFixed(1) + 'px';
+        }
+      });
+      cont.querySelectorAll('.plano-unidades').forEach((f) => f.classList.toggle('con-chicos', filasConChicos.has(f)));
+    });
+  };
+  const ponerAvaluo = (x, v) => {
+    x.avaluo = v;
+    if (v > 0) guardarAvaluo(comunaCodigo || x.u.comuna, String(x.u.rol || `${x.u.manzana}-${x.u.predio}`), v);
+    const sp = x.btn && x.btn.querySelector('.u-av');
+    if (!sp) return;
+    sp.classList.remove('pend');
+    sp.textContent = v > 0 ? avaluoCorto(v) : 's/a';
+    x.btn.title = x.btn.title.replace(/ · Avalúo.*$/, '') + ' · Avalúo ' + (v > 0 ? formatCLP(v) : 'no informado');
+  };
+  const mostrarEstado = (texto, conDetener) => {
+    estadoAv.hidden = false;
+    estadoAv.textContent = texto;
+    if (conDetener) {
+      const a = document.createElement('a');
+      a.href = '#';
+      a.textContent = 'Detener';
+      a.onclick = (e) => { e.preventDefault(); detenerAv = true; };
+      estadoAv.append(' ', a);
+    }
+  };
+  async function trabajar() {
+    if (trabajando) return;
+    trabajando = true;
+    // El SII tarda unos 3 s en responder cada avalúo. Para no esperar cada respuesta antes de
+    // pedir la siguiente, se lanza una consulta nueva por segundo (el mismo ritmo de antes)
+    // con hasta 3 en curso a la vez: el plano se llena unas 3 veces más rápido.
+    const obrero = async () => {
+      while (cola.length && !detenerAv) {
+        if (!cont.isConnected && hechos > 0) break; // se cerró o se hizo otra búsqueda
+        const x = cola.shift();
+        mostrarEstado(`Consultando avalúos al SII (uno nuevo por segundo): ${hechos} de ${totalPedidos}…`, true);
+        const rol = String(x.u.rol || `${x.u.manzana}-${x.u.predio}`);
+        const { manzana: mz, propiedad: pr } = splitRol(rol);
+        const pausas = [10, 20, 40];
+        let n429 = 0, nOtros = 0, listo = false;
+        while (!listo && !detenerAv) {
+          try {
+            // Siempre al menos 1 s entre el inicio de una consulta al SII y el de la siguiente
+            const turno = Math.max(Date.now(), ultimaConsulta + 1000);
+            ultimaConsulta = turno;
+            await espera(turno - Date.now());
+            if (detenerAv) break;
+            const d = await obtenerPredioNacional(comunaCodigo || String(x.u.comuna || ''), mz, pr);
+            ponerAvaluo(x, Number(d && d.valorTotal) || 0);
+            listo = true;
+          } catch (err) {
+            const msg = String((err && err.message) || err);
+            if (/429/.test(msg) && n429 < pausas.length) {
+              for (let seg = pausas[n429]; seg > 0 && !detenerAv; seg--) {
+                mostrarEstado(`El SII pidió esperar; se reintenta en ${seg} s…`, true);
+                await espera(1000);
+              }
+              n429++;
+              continue;
+            }
+            if (/429/.test(msg)) {
+              detenerAv = true;
+              x.enCola = false;
+              cola.unshift(x);
+              mostrarEstado('El SII está limitando las consultas: se dejaron de pedir avalúos. Intenta más tarde.', false);
+              break;
+            }
+            // Otro error (pasajero del SII o de la red): se reintenta una vez tras 3 s; si
+            // sigue, la unidad queda con "?" (no "s/a", que es solo cuando el SII informa
+            // avalúo 0) y se puede volver a pedir
+            if (nOtros++ === 0) { await espera(3000); continue; }
+            console.warn('Avalúo de', rol, err);
+            x.enCola = false;
+            const sp = x.btn && x.btn.querySelector('.u-av');
+            if (sp) { sp.classList.remove('pend'); sp.textContent = '?'; }
+            if (x.btn) x.btn.title = x.btn.title.replace(/ · Avalúo.*$/, '') + ' · Avalúo: no se pudo consultar (toca la unidad para reintentar)';
+            listo = true;
+          }
+        }
+        if (listo) hechos++;
+        else { x.enCola = false; const sp = x.btn && x.btn.querySelector('.u-av'); if (sp && sp.classList.contains('pend')) sp.textContent = ''; }
+      }
+    };
+    try {
+      await Promise.all([obrero(), obrero(), obrero()]);
+    } finally {
+      trabajando = false;
+      // Lo que quedó sin pedir vuelve a quedar disponible para su botón
+      cola.forEach((x) => { x.enCola = false; const sp = x.btn && x.btn.querySelector('.u-av'); if (sp && sp.classList.contains('pend')) sp.textContent = ''; });
+      if (!cola.length && !detenerAv) mostrarEstado(`Avalúos consultados: ${hechos}.`, false);
+      else if (detenerAv && !/limitando/.test(estadoAv.textContent)) mostrarEstado(`Consulta de avalúos detenida (${hechos} de ${totalPedidos}).`, false);
+      cola.length = 0;
+      detenerAv = false;
+      cont.querySelectorAll('.plano-av-btn').forEach((b) => { b.disabled = !b._lista.some((x) => x.avaluo === undefined); });
+    }
+  }
+  const pedirAvaluos = (lista) => {
+    const nuevas = lista.filter((x) => x.avaluo === undefined && !x.enCola);
+    nuevas.forEach((x) => {
+      x.enCola = true;
+      const sp = x.btn && x.btn.querySelector('.u-av');
+      if (sp) { sp.classList.add('pend'); sp.textContent = '…'; }
+    });
+    cola.push(...nuevas);
+    totalPedidos += nuevas.length;
+    trabajar();
+  };
+  const ordenNum = (a, b) => (a.n - b.n) || String(a.numero).localeCompare(String(b.numero));
+
+  // Leyenda con cuántas hay de cada tipo
+  const leyenda = document.createElement('div');
+  leyenda.className = 'plano-leyenda';
+  // Cuántas hay de cada destino, con el nombre que da el SII ("HABITACIONAL", "BODEGA Y ALMACENAJE"…)
+  const tituloDestino = (t) => t.toLowerCase().replace(/^\S/, (c) => c.toUpperCase());
+  const porDestino = new Map();
+  items.forEach((x) => {
+    const d = String(pick(x.u, ['destinoDescripcion', 'destino', 'DESTINO', 'destinoPredio']) || '').trim();
+    const nombre = d ? tituloDestino(d) : NOMBRE_TIPO[x.tipo];
+    const k = x.tipo + '|' + nombre;
+    porDestino.set(k, (porDestino.get(k) || 0) + 1);
+  });
+  [...porDestino.entries()].sort((a, b) => Object.keys(NOMBRE_TIPO).indexOf(a[0].split('|')[0]) - Object.keys(NOMBRE_TIPO).indexOf(b[0].split('|')[0]))
+    .forEach(([k, n]) => {
+      const [t, nombre] = k.split('|');
+      const sp = document.createElement('span');
+      sp.innerHTML = `<i class="t-${t}"></i>${escapeHtml(nombre)}: ${n}`;
+      leyenda.appendChild(sp);
+    });
+  cont.appendChild(leyenda);
+  cont.appendChild(estadoAv);
+
+  const boton = (x) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'plano-u cuadro t-' + x.tipo;
+    // Sin número (casas "411 C", "585 CASA A"): la letra o el último trozo de la dirección
+    const ult = String(x.u.direccion || '').trim().split(/\s+/).pop() || '';
+    const m2 = document.createElement('span');
+    m2.className = 'u-m2';
+    m2.textContent = x.m2 > 0 ? x.m2.toLocaleString('es-CL') + ' m²' : 's/m²';
+    const num = document.createElement('span');
+    num.className = 'u-num';
+    num.textContent = x.numero || (x.tipo === 'depto' && ult.length <= 5 && !/^\d+$/.test(ult) ? ult : '') || (x.tipo === 'depto' ? (x.numCalle || '•') : '•');
+    const av = document.createElement('span');
+    av.className = 'u-av';
+    b.append(m2, num, av);
+    x.btn = b;
+    const rol = x.u.rol || `${x.u.manzana}-${x.u.predio}`;
+    b.title = `${rol} · ${x.u.direccion || ''}`;
+    // Si la búsqueda ya trajo el avalúo (o se consultó antes), se muestra de una vez
+    const { manzana: mzB, propiedad: prB } = splitRol(String(rol));
+    const enCache = predioNacionalCache[(comunaCodigo || x.u.comuna) + ':' + mzB + '-' + prB];
+    const guardado = avaluoGuardado(comunaCodigo || x.u.comuna, rol);
+    const yaVino = guardado > 0 ? guardado : Number(buscarAvaluo(x.u)) > 0 ? Number(buscarAvaluo(x.u))
+      : (enCache && Number(enCache.valorTotal) > 0 ? Number(enCache.valorTotal)
+        : (x.avCat > 0 ? x.avCat : undefined)); // si no, el del catastro del SII (sin consultar)
+    if (yaVino) setTimeout(() => ponerAvaluo(x, yaVino));
+    b.onclick = () => {
+      cont.querySelectorAll('.plano-u.elegida').forEach((e) => e.classList.remove('elegida'));
+      b.classList.add('elegida');
+      alElegir(String(rol));
+    };
+    return b;
+  };
+  const fila = (etiqueta, lista) => {
+    const f = document.createElement('div');
+    f.className = 'plano-piso';
+    const num = document.createElement('div');
+    num.className = 'plano-num';
+    num.textContent = etiqueta;
+    const us = document.createElement('div');
+    us.className = 'plano-unidades';
+    lista.slice().sort(ordenNum).forEach((x) => us.appendChild(boton(x)));
+    f.append(num, us);
+    return f;
+  };
+
+  // Un plano por edificio (ver agruparEdificios) y, dentro, una columna por torre
+  const edificios = agruparEdificios(items);
+  edificios.forEach((edif, iEdif) => {
+  const deEdificio = edif.items;
+  deEdificio.forEach((x) => { x.edif = iEdif; }); // cada dirección escala sus cuadrados aparte
+  principalesPorEdif[iEdif] = deEdificio.filter((x) => x.tipo !== 'bodega' && x.tipo !== 'estac').length;
+  if (edificios.length > 1 || /Edificio/.test(edif.titulo)) {
+    const h = document.createElement('h3');
+    h.className = 'plano-edif-titulo';
+    h.textContent = edif.titulo + ' · ' + deEdificio.length + (deEdificio.length === 1 ? ' unidad' : ' unidades');
+    cont.appendChild(h);
+  }
+  const conTorre = [...new Set(deEdificio.map((x) => x.torre).filter(Boolean))];
+  if (conTorre.length === 1 && deEdificio.filter((x) => x.torre).length >= deEdificio.length / 2) {
+    deEdificio.forEach((x) => { if (!x.torre) x.torre = conTorre[0]; });
+  }
+  const torres = [...new Set(deEdificio.map((x) => x.torre))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+  const cajaTorres = document.createElement('div');
+  cajaTorres.className = 'plano-torres';
+  torres.forEach((torre) => {
+    const deTorre = deEdificio.filter((x) => x.torre === torre);
+    const arriba = deTorre.filter((x) => x.tipo !== 'bodega' && x.tipo !== 'estac' && x.piso !== null && x.piso > 0);
+    const sinPiso = deTorre.filter((x) => x.tipo !== 'bodega' && x.tipo !== 'estac' && (x.piso === null || x.piso <= 0));
+    const abajo = deTorre.filter((x) => x.tipo === 'bodega' || x.tipo === 'estac');
+    const col = document.createElement('div');
+    col.className = 'plano-torre';
+    if (torres.length > 1 || torre) {
+      const h = document.createElement('h4');
+      h.textContent = torre ? (/^(Etapa|Edif)/.test(torre) ? torre : torre.replace(' · Edificio ', ' · ')) : 'Sin torre indicada';
+      col.appendChild(h);
+    }
+    if (arriba.length) {
+      const ed = document.createElement('div');
+      ed.className = 'plano-edificio';
+      const pisos = [...new Set(arriba.map((x) => x.piso))].sort((a, b) => b - a);
+      pisos.forEach((p) => ed.appendChild(fila(String(p), arriba.filter((x) => x.piso === p))));
+      col.appendChild(ed);
+    }
+    if (sinPiso.length) {
+      const ed = document.createElement('div');
+      ed.className = 'plano-edificio';
+      // Habitacional sin nombre; el resto, una fila por destino del SII ("Educacion y cultura")
+      const hab = sinPiso.filter((x) => x.tipo === 'depto');
+      if (hab.length) ed.appendChild(fila('', hab));
+      const destinoDe = (x) => {
+        const d = String(pick(x.u, ['destinoDescripcion', 'destino', 'DESTINO', 'destinoPredio']) || '').trim();
+        return d ? tituloDestino(d) : NOMBRE_TIPO[x.tipo];
+      };
+      const otros = sinPiso.filter((x) => x.tipo !== 'depto');
+      [...new Set(otros.map(destinoDe))].forEach((d) => ed.appendChild(fila(d, otros.filter((x) => destinoDe(x) === d))));
+      col.appendChild(ed);
+    }
+    const suelo = document.createElement('div');
+    suelo.className = 'plano-suelo';
+    col.appendChild(suelo);
+    if (abajo.length) {
+      const sub = document.createElement('div');
+      sub.className = 'plano-sub';
+      // Por subterráneo si se conoce; si no, una fila para bodegas y otra para estacionamientos
+      const niveles = [...new Set(abajo.map((x) => x.piso))].sort((a, b) => (b ?? -99) - (a ?? -99));
+      niveles.forEach((nv) => {
+        ['bodega', 'estac'].forEach((t) => {
+          const l = abajo.filter((x) => x.piso === nv && x.tipo === t);
+          if (!l.length) return;
+          const et = (t === 'bodega' ? 'Bodega' : 'Estacionamiento') + (nv !== null ? (nv < 0 ? ' subt. ' + (-nv) : ' piso ' + nv) : '');
+          sub.appendChild(fila(et, l));
+        });
+      });
+      col.appendChild(sub);
+    }
+    cajaTorres.appendChild(col);
+  });
+  cont.appendChild(cajaTorres);
+  });
+
+  const nota = document.createElement('p');
+  nota.className = 'plano-nota';
+  nota.textContent = 'Esquema deducido de la dirección de cada unidad en el SII: el piso sale del número (el 1202 es del piso 12) '
+    + 'y el subterráneo de bodegas y estacionamientos, del número o de la sigla SB (el 215 queda en el subterráneo 2, '
+    + 'una estimación). Las letras (DP A, DP B…) se muestran como columnas. No muestra la posición real de las '
+    + 'unidades dentro del piso. Toca una unidad para ver su rol y avalúo. '
+    + 'Los avalúos vienen del catastro del SII'
+    + (muchas ? '.' : '; los que falten ahí se consultan solos al SII, de a uno por segundo.');
+  cont.appendChild(notaCuadros);
+  cont.appendChild(nota);
+  redibujarCuadros(); // cuadrados de m²: no dependen de consultas al SII
+  // Cuando "Ver" de la lista consigue un avalúo, también se escribe en el plano
+  const ponerAvaluoRol = (rol, v) => {
+    const x = items.find((it) => String(it.u.rol || `${it.u.manzana}-${it.u.predio}`) === String(rol));
+    if (x) ponerAvaluo(x, v);
+  };
+  let avaluosAutomaticos = false;
+  const alMostrar = () => {
+    requestAnimationFrame(() => ajustarAnchoModal(0));
+    if (avaluosAutomaticos || muchas) return;
+    avaluosAutomaticos = true;
+    pedirAvaluos(items);
+  };
+  return { el: cont, alMostrar, ponerAvaluoRol, conPiso: items.filter((x) => x.piso !== null || x.tipo === 'bodega' || x.tipo === 'estac').length / Math.max(1, items.length) };
 }
 
 // Unidades de una copropiedad según los planos oficiales del SII (archivo de puntos, 2.º semestre 2026): cada unidad
@@ -2361,18 +3779,19 @@ async function unidadesOficiales(comunaCodigo, manzana, predio) {
 }
 
 async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, manzana, predioBienComun) {
+  let oficiales = null;
   document.getElementById('modal-title').textContent = 'Unidades en esta dirección';
   const body = document.getElementById('modal-body');
   modalOverlay.classList.add('visible');
 
   body.innerHTML = `
     <div class="modal-filter">
-      <label for="filtro-direccion">Calle (el número es opcional)</label>
+      <label for="filtro-direccion">Calle, calles o numeración</label>
       <div style="display:flex; gap:0.5rem;">
-        <input type="text" id="filtro-direccion" autocomplete="off" placeholder="Ej.: Los Aliaga  o  Los Aliaga 531" style="flex:1;">
+        <input type="text" id="filtro-direccion" autocomplete="off" placeholder="Ej.: Los Aliaga 531  ·  Los Aliaga, Ramón Cruz  ·  518" style="flex:1;">
         <button class="primary" id="buscar-direccion-btn" style="white-space:nowrap; padding:0.5rem 0.9rem;">Buscar</button>
       </div>
-      <div class="filter-hint">Busca en el SII las unidades (departamentos, bodegas, estacionamientos) de esa calle que pertenecen a la manzana ${escapeHtml(manzana)}. Si no pones número, se buscan en toda la calle y se muestran solo las de esa manzana.</div>
+      <div class="filter-hint">Busca en el SII las unidades (departamentos, bodegas, estacionamientos) de esa calle, calles o numeración que pertenecen a la manzana ${escapeHtml(manzana)}.</div>
     </div>
     <div id="modal-results"></div>
   `;
@@ -2381,36 +3800,190 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
   const resultsEl = document.getElementById('modal-results');
   const buscarBtn = document.getElementById('buscar-direccion-btn');
   input.value = direccionBase(direccionClic);
+  // Cada búsqueda nueva deja obsoleta la anterior
+  let busquedaActual = 0;
+  const catastroDeLaComuna = cargarCatastro(comunaCodigo); // se espera antes de mostrar resultados
 
-  async function ejecutarBusqueda() {
-    const { calle, numero } = separarCalleYNumero(input.value);
-    if (!calle) {
-      resultsEl.innerHTML = '<p class="modal-error">Escribe al menos el nombre de la calle, por ejemplo "Los Aliaga" (el número es opcional).</p>';
+  // Una calle larga sin número (Huérfanos, Providencia…) trae miles de unidades: el SII
+  // tarda tanto que la conexión se corta ("Failed to fetch"). Por eso, sin número se usa
+  // el número de la dirección del clic (si es la misma calle), y la calle completa solo
+  // se busca a propósito con el enlace "Buscar en toda la calle".
+  // Varias calles se separan con coma ("Los Aliaga, Ramón Cruz 518") y se juntan los
+  // resultados; un número solo ("518") busca esa numeración en todas las calles de la comuna.
+  async function ejecutarBusqueda(callecompleta) {
+    const partes = input.value.split(/[,;]|\s+\/\s+/).map((t) => separarCalleYNumero(t)).filter((x) => x.calle || x.numero);
+    if (!partes.length) {
+      resultsEl.innerHTML = '<p class="modal-error">Escribe una calle (por ejemplo "Los Aliaga" o "Los Aliaga 531"), varias calles separadas por coma, o solo un número.</p>';
       return;
+    }
+    if (partes.length > 1) return ejecutarVarias(partes);
+    let { calle, numero } = partes[0];
+    const id = ++busquedaActual;
+    const base = separarCalleYNumero(direccionBase(direccionClic));
+    const numeroClic = calle && base.numero && normNombre(base.calle) === normNombre(calle) ? base.numero : '';
+    let nota = '';
+    if (!numero && numeroClic && callecompleta !== true) {
+      numero = numeroClic;
+      nota = 'Se buscó en el número ' + numeroClic + ' (el del punto donde hiciste clic). ';
     }
     resultsEl.innerHTML = '<p class="modal-loading">Buscando…</p>';
     try {
-      let unidades = await buscarPorDireccion(comunaCodigo, nombreComuna, calle, numero);
-      // Sin número y sin resultados: si es la misma calle del clic, se reintenta con
-      // el número de esa dirección (por si el SII no acepta la búsqueda sin número).
-      if (!numero && !unidades.length) {
-        const base = separarCalleYNumero(direccionBase(direccionClic));
-        if (base.numero && normNombre(base.calle) === normNombre(calle)) {
-          unidades = await buscarPorDireccion(comunaCodigo, nombreComuna, base.calle, base.numero);
-        }
+      let unidades;
+      try {
+        unidades = await buscarPorDireccion(comunaCodigo, nombreComuna, calle, numero);
+      } catch (err) {
+        // Calle completa que falló: se repite sola con el número del clic
+        if (numero || !numeroClic) throw err;
+        console.warn('Búsqueda en toda la calle falló; se repite con el número del clic', err);
+        numero = numeroClic;
+        nota = 'La calle completa es muy larga para el SII; se muestran las unidades del número ' + numeroClic + '. ';
+        unidades = await buscarPorDireccion(comunaCodigo, nombreComuna, calle, numero);
       }
+      // Sin número y sin resultados: se reintenta con el número del clic (por si el SII
+      // no acepta la búsqueda sin número)
+      if (!numero && !unidades.length && numeroClic) {
+        numero = numeroClic;
+        unidades = await buscarPorDireccion(comunaCodigo, nombreComuna, calle, numero);
+      }
+      await catastroDeLaComuna;
+      if (id !== busquedaActual) return;
       renderUnidades(unidades);
+      if (calle && numero && !partes[0].numero) {
+        const p = document.createElement('p');
+        p.className = 'modal-loading';
+        p.textContent = nota;
+        if (callecompleta !== true) {
+          const a = document.createElement('a');
+          a.href = '#';
+          a.textContent = 'Buscar en toda la calle';
+          a.onclick = (e) => { e.preventDefault(); ejecutarBusqueda(true); };
+          p.appendChild(a);
+          p.appendChild(document.createTextNode(' (puede tardar, o fallar si la calle es muy larga).'));
+        }
+        resultsEl.insertBefore(p, resultsEl.firstChild);
+      }
+      // Solo en la búsqueda de un edificio (calle y número): sin número, o solo con número, se
+      // mezclan direcciones distintas de la manzana y los saltos de roles son normales
+      if (calle && numero) completarHuecos(unidades, id);
     } catch (err) {
+      if (id !== busquedaActual) return;
       console.error('Error buscando por dirección', err);
       const msg = (err && err.message) ? err.message : String(err);
-      resultsEl.innerHTML = `<p class="modal-error">No se pudo consultar (${escapeHtml(msg)}). Revisa la URL del proxy o intenta de nuevo.</p>`;
+      const red = /fetch|network|load failed|abort|HTTP 5\d\d/i.test(msg);
+      resultsEl.innerHTML = /429/.test(msg)
+        ? '<p class="modal-error">El SII está limitando las consultas por un rato (demasiadas consultas seguidas). Intenta de nuevo más tarde.</p>'
+        : !numero && red
+        ? `<p class="modal-error">La búsqueda en toda la calle no alcanzó a llegar: la calle es muy larga para buscarla completa. Escribe también el número del edificio (por ejemplo, ${escapeHtml(calle)} 1160) y vuelve a buscar.</p>`
+        : `<p class="modal-error">No se pudo consultar (${escapeHtml(msg)}). Puede ser la conexión o el SII; intenta de nuevo en un momento.</p>`;
     }
   }
 
-  function renderUnidades(todas, sinFiltrarManzana) {
+  // Varias calles o numeraciones: una consulta por cada una (de a una), sin repetir roles
+  async function ejecutarVarias(partes) {
+    const id = ++busquedaActual;
+    const porRol = new Map();
+    const fallidas = [];
+    for (let i = 0; i < partes.length; i++) {
+      const { calle, numero } = partes[i];
+      const nombre = [calle, numero].filter(Boolean).join(' ');
+      resultsEl.innerHTML = `<p class="modal-loading">Buscando ${escapeHtml(nombre)} (${i + 1} de ${partes.length})…</p>`;
+      // Una calle larga sin número a veces se corta: se reintenta una vez y, si es la calle
+      // del punto donde hiciste clic, se busca con ese número
+      const base = separarCalleYNumero(direccionBase(direccionClic));
+      const numeroClic = !numero && calle && base.numero && normNombre(base.calle) === normNombre(calle) ? base.numero : '';
+      const intentos = [numero, numero];
+      if (numeroClic) intentos.push(numeroClic);
+      let ok = false;
+      for (let k = 0; k < intentos.length && !ok; k++) {
+        try {
+          if (k > 0) {
+            resultsEl.innerHTML = `<p class="modal-loading">Reintentando ${escapeHtml([calle, intentos[k]].filter(Boolean).join(' '))} (${i + 1} de ${partes.length})…</p>`;
+            await new Promise((r) => setTimeout(r, 1500));
+          }
+          const us = await buscarPorDireccion(comunaCodigo, nombreComuna, calle, intentos[k]);
+          us.forEach((u) => porRol.set(String(u.rol || `${u.manzana}-${u.predio}`), u));
+          ok = true;
+          if (intentos[k] !== numero) fallidas.push(nombre + ' (completa no; se buscó en el número ' + intentos[k] + ')');
+        } catch (err) {
+          console.warn('Falló la búsqueda de', nombre, err);
+        }
+        if (id !== busquedaActual) return;
+      }
+      if (!ok) fallidas.push(nombre);
+      if (id !== busquedaActual) return;
+    }
+    await catastroDeLaComuna;
+    if (id !== busquedaActual) return;
+    renderUnidades([...porRol.values()]);
+    if (fallidas.length) {
+      const p = document.createElement('p');
+      p.className = 'modal-error';
+      p.textContent = 'No se pudo consultar completa: ' + fallidas.join(', ') + '. El SII no alcanza a entregar una calle tan larga entera; escribe esa calle con el número (por ejemplo, "San Martín 714") para buscarla.';
+      resultsEl.insertBefore(p, resultsEl.firstChild);
+    }
+    // Igual con varias calles: solo si todas traen número
+    if (partes.every((x) => x.calle && x.numero)) completarHuecos([...porRol.values()], id);
+  }
+
+  // La búsqueda por dirección del SII a veces se salta unidades que sí existen (p. ej. el
+  // 112-203 de Santiago, HUERFANOS 1514 DP 46, entre el 202 y el 204). Como los roles de un
+  // edificio van seguidos, un hueco chico en medio (1 a 3 roles) indica una unidad que
+  // falta: se piden esos roles uno por uno (uno por segundo, máximo 20) y se agregan,
+  // marcados como "no aparece en la búsqueda del SII". Solo se hace al buscar con calle y
+  // número; sin número (o solo con número) los saltos de roles son otras direcciones.
+  const MAX_HUECOS = 20;
+  async function completarHuecos(todas, id) {
+    const rolDe = (u) => String(u.rol || `${u.manzana}-${u.predio}`);
+    const deManzana = todas.filter((u) => splitRol(rolDe(u)).manzana === String(manzana));
+    const predios = [...new Set(deManzana.map((u) => parseInt(splitRol(rolDe(u)).propiedad, 10)))]
+      .filter((n) => isFinite(n) && !esUnidadDeCopropiedad(n)).sort((a, b) => a - b);
+    const faltan = [];
+    for (let i = 1; i < predios.length && faltan.length < MAX_HUECOS; i++) {
+      const hueco = predios[i] - predios[i - 1] - 1;
+      if (hueco >= 1 && hueco <= 3) for (let p = predios[i - 1] + 1; p < predios[i] && faltan.length < MAX_HUECOS; p++) faltan.push(p);
+    }
+    if (!faltan.length) return;
+    const estado = document.createElement('p');
+    estado.className = 'modal-loading';
+    const tabsEl = resultsEl.querySelector('.vista-tabs');
+    resultsEl.insertBefore(estado, tabsEl || resultsEl.firstChild);
+    const agregadas = [];
+    let ultima = 0, limitado = false;
+    for (let k = 0; k < faltan.length; k++) {
+      if (id !== busquedaActual) return;
+      estado.textContent = `Revisando ${faltan.length === 1 ? 'un rol que falta' : faltan.length + ' roles que faltan'} entre los resultados del SII (${k + 1} de ${faltan.length})…`;
+      await new Promise((r) => setTimeout(r, Math.max(0, 1000 - (Date.now() - ultima))));
+      ultima = Date.now();
+      try {
+        const d = await obtenerPredioNacional(comunaCodigo, manzana, faltan[k]);
+        if (d) agregadas.push({ ...d, rol: manzana + '-' + faltan[k], manzana: Number(manzana), predio: faltan[k], _noEnBusqueda: true });
+      } catch (err) {
+        if (/429/.test(String(err && err.message))) { limitado = true; break; }
+        // "no devolvió datos": ese rol no existe; otro error: se omite
+      }
+    }
+    if (id !== busquedaActual) return;
+    estado.remove();
+    if (!agregadas.length) return;
+    // Se vuelve a dibujar con las unidades agregadas, en la misma vista y con los avisos
+    const avisos = [];
+    for (const n of [...resultsEl.children]) { if (n.classList.contains('vista-tabs')) break; avisos.push(n); }
+    renderUnidades(todas.concat(agregadas), vistaActual);
+    const nuevaTabs = resultsEl.querySelector('.vista-tabs');
+    avisos.forEach((n) => resultsEl.insertBefore(n, nuevaTabs));
+    const p = document.createElement('p');
+    p.className = 'modal-loading';
+    p.textContent = (agregadas.length === 1 ? 'Se agregó 1 unidad que existe' : `Se agregaron ${agregadas.length} unidades que existen`) +
+      ' pero no aparece' + (agregadas.length === 1 ? '' : 'n') + ' en la búsqueda por dirección del SII: ' +
+      agregadas.map((u) => u.rol).join(', ') + '.' + (limitado ? ' (El SII limitó las consultas; puede faltar alguna más.)' : '');
+    resultsEl.insertBefore(p, nuevaTabs);
+  }
+
+  let vistaActual = 'lista';
+  function renderUnidades(todas, vistaInicial = 'lista') {
     // Búsqueda por calle: solo interesan los roles de la misma manzana que el rol clicado
     // (ej.: si el rol es 6510-90001, solo los que empiezan con 6510). La lista oficial ya viene completa.
-    const unidades = sinFiltrarManzana ? todas : todas.filter((u) => {
+    const unidades = oficiales ? todas : todas.filter((u) => {
       const m = u.rol ? splitRol(String(u.rol)).manzana : String(u.manzana == null ? '' : u.manzana).trim();
       return m === String(manzana);
     });
@@ -2427,6 +4000,7 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
       const { manzana: mz, propiedad: pr } = splitRol(String(rolCompleto));
 
       const li = document.createElement('li');
+      li.dataset.rol = String(rolCompleto);
 
       // --- Encabezado: rol + dirección ---
       const header = document.createElement('div');
@@ -2437,12 +4011,21 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
       const dirEl = document.createElement('span');
       dirEl.className = 'unit-dir';
       dirEl.textContent = u.direccion || 'Sin dirección registrada';
+      if (u._noEnBusqueda) {
+        const marca = document.createElement('span');
+        marca.className = 'unit-marca';
+        marca.textContent = 'no aparece en la búsqueda del SII';
+        dirEl.appendChild(marca);
+      }
       header.appendChild(rolEl);
       header.appendChild(dirEl);
       li.appendChild(header);
 
       // --- Detalles ocultos (se muestran con "Ver") ---
       const destino = pick(u, ['destinoDescripcion', 'destino', 'DESTINO', 'destinoPredio']);
+      // Con el catastro de la comuna, el avalúo viene de ahí (sin consultar al SII)
+      const cat = /AGR[IÍ]COLA/i.test(String(destino || '')) ? null : datoCatastro(comunaCodigo, rolCompleto);
+      if (cat && cat.avaluo > 0 && !(Number(u.valorTotal) > 0)) u.valorTotal = cat.avaluo;
       const avaluoRaw = buscarAvaluo(u);
       // Un avalúo 0 es el SII diciendo "no lo incluí en esta respuesta", no un valor real
       const avaluoNum = avaluoRaw !== undefined ? Number(avaluoRaw) : undefined;
@@ -2454,6 +4037,7 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
         <div><span>Destino:</span><span class="unit-destino">${escapeHtml(destino || '—')}</span></div>
         <div><span>Avalúo total:</span><span class="unit-avaluo">${escapeHtml(formatCLP(avaluo) || '—')}</span></div>
         <div><span>Ventas:</span><span class="unit-venta">${mz && pr ? 'Consultando…' : '—'}</span></div>
+        ${filasCatastro(cat).map(([et, v]) => `<div><span>${escapeHtml(et)}:</span><span>${escapeHtml(v)}</span></div>`).join('')}
       `;
       li.appendChild(details);
       if (mz && pr) ventasDe(comunaCodigo, mz, pr).then((l) => {
@@ -2484,14 +4068,18 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
           const d = await obtenerPredioNacional(comunaCodigo, mz, pr);
           const valor = d && Number(d.valorTotal);
           avaluoEl.textContent = valor > 0 ? formatCLP(valor) : 'El SII no informa avalúo para esta unidad';
+          if (typeof plano !== 'undefined' && plano.ponerAvaluoRol) plano.ponerAvaluoRol(rolCompleto, valor || 0);
           if (d && d.destinoDescripcion) details.querySelector('.unit-destino').textContent = d.destinoDescripcion;
         } catch (err) {
           console.error('getPredioNacional', err);
-          avaluoEl.textContent = 'No se pudo consultar (' + (err.message || err) + ')';
+          avaluoEl.textContent = /429/.test(String(err && err.message))
+            ? 'El SII está limitando las consultas por un rato; vuelve a abrir «Ver» más tarde'
+            : 'No se pudo consultar (' + (err.message || err) + ')';
           avaluoPedido = false; // permite reintentar cerrando y abriendo "Ver"
         }
       };
       btns.appendChild(verBtn);
+      li._abrir = () => { if (!details.classList.contains('visible')) verBtn.click(); };
 
       const tgrBtn = document.createElement('button');
       tgrBtn.type = 'button';
@@ -2524,21 +4112,72 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
     });
 
     resultsEl.innerHTML = '';
-    resultsEl.appendChild(ul);
+    // Dos vistas: lista y plano esquemático del edificio. Al tocar una unidad del plano se
+    // pasa a la lista, abierta en esa unidad.
+    const tabs = document.createElement('div');
+    tabs.className = 'vista-tabs';
+    tabs.setAttribute('role', 'group');
+    const tabPlano = document.createElement('button');
+    tabPlano.type = 'button';
+    tabPlano.textContent = 'Plano de la copropiedad';
+    const tabLista = document.createElement('button');
+    tabLista.type = 'button';
+    tabLista.textContent = 'Lista';
+    tabs.append(tabLista, tabPlano);
+    const plano = construirPlanoEdificio(ordenadas, (rol) => {
+      mostrar('lista');
+      const li = [...ul.children].find((x) => x.dataset.rol === rol);
+      if (!li) return;
+      ul.querySelectorAll('li.resaltada').forEach((x) => x.classList.remove('resaltada'));
+      li.classList.add('resaltada');
+      if (li._abrir) li._abrir();
+      // Atajo para volver al plano, en la misma unidad, sin subir toda la lista: queda fijo
+      // arriba de la lista mientras se recorre (y también sobre la unidad elegida)
+      resultsEl.querySelectorAll('.volver-plano').forEach((x) => x.remove());
+      const volverA = () => {
+        resultsEl.querySelectorAll('.volver-plano').forEach((x) => x.remove());
+        mostrar('plano');
+        const b = plano.el.querySelector('.plano-u.elegida');
+        (b || tabs).scrollIntoView({ block: 'center', behavior: 'smooth' });
+      };
+      const fijo = document.createElement('button');
+      fijo.type = 'button';
+      fijo.className = 'secondary volver-plano volver-fijo';
+      fijo.textContent = '← Volver al plano';
+      fijo.onclick = volverA;
+      ul.parentNode.insertBefore(fijo, ul);
+      const volver = fijo.cloneNode(true);
+      volver.classList.remove('volver-fijo');
+      volver.onclick = volverA;
+      li.insertBefore(volver, li.firstChild);
+      li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, comunaCodigo);
     const nota = document.createElement('p');
     nota.className = 'modal-loading';
     nota.style.marginTop = '0.6rem';
     nota.textContent = `${ordenadas.length} unidad(es) encontrada(s).`;
-    resultsEl.appendChild(nota);
+    function mostrar(v) {
+      vistaActual = v;
+      if (v === 'plano') resultsEl.querySelectorAll('.volver-plano').forEach((x) => x.remove());
+      const modalEl = resultsEl.closest('.modal');
+      if (modalEl && v !== 'plano') modalEl.style.maxWidth = '';
+      plano.el.hidden = v !== 'plano';
+      if (v === 'plano' && plano.alMostrar) plano.alMostrar();
+      ul.hidden = v !== 'lista';
+      tabPlano.setAttribute('aria-pressed', String(v === 'plano'));
+      tabLista.setAttribute('aria-pressed', String(v === 'lista'));
+    }
+    tabPlano.onclick = () => mostrar('plano');
+    tabLista.onclick = () => mostrar('lista');
+    resultsEl.append(tabs, ul, plano.el, nota);
+    mostrar(vistaInicial); // primero la lista; el plano, con su botón
   }
 
-  let oficiales = null;
   function filtrarOficiales() {
-    const q = normNombre(input.value || '');
-    const partes = q.split(/\s+/).filter(Boolean);
+    const partes = normNombre(input.value || '').split(/\s+/).filter(Boolean);
     const lista = partes.length ? oficiales.filter((u) => { const t = normNombre(u.direccion + ' ' + u.rol); return partes.every((x) => t.includes(x)); }) : oficiales;
     if (!lista.length) { resultsEl.innerHTML = '<p class="modal-error">Ninguna unidad coincide con ese texto.</p>'; return; }
-    renderUnidades(lista, true);
+    renderUnidades(lista, vistaActual);
   }
   buscarBtn.addEventListener('click', () => (oficiales ? filtrarOficiales() : ejecutarBusqueda()));
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') (oficiales ? filtrarOficiales() : ejecutarBusqueda()); });
@@ -2551,7 +4190,7 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
     input.value = '';
     input.placeholder = 'Ej.: DP 1701  o  BX';
     body.querySelector('.filter-hint').textContent = 'Lista oficial del SII (planos del 2.º semestre 2026): todas las unidades cuyo bien común es este rol, aunque estén inscritas en otra manzana.';
-    renderUnidades(oficiales, true);
+    renderUnidades(oficiales, 'lista');
   } else {
     ejecutarBusqueda(); // búsqueda automática al abrir, con la dirección del clic
   }
@@ -2563,9 +4202,9 @@ async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, man
 // esta consulta trae TODAS las unidades de esa calle/número en una sola llamada,
 // sin necesidad de recorrer números de predio uno por uno.
 async function buscarPorDireccion(comunaCodigo, nombreComuna, calle, numero) {
-  // Con detalle: 0 el SII responde la lista resumida y el avalúo viene en 0.
-  // Se pide primero con detalle: 1 (lista completa); si esa variante falla o no
-  // trae nada, se vuelve a la resumida para no perder la lista de unidades.
+  // Con detalle: 0 el SII responde la lista resumida (rápida; el avalúo viene en 0 y se
+  // pide unidad por unidad al abrir "Ver"). Solo si esa no trae nada se prueba la
+  // completa (detalle: 1), que es mucho más pesada.
   const pedir = async (detalle) => {
     const res = await callProxy('/getPrediosDireccion', {
       rolDireccion: {
@@ -2579,13 +4218,14 @@ async function buscarPorDireccion(comunaCodigo, nombreComuna, calle, numero) {
     });
     return Array.isArray(res && res.data) ? res.data : [];
   };
-  let unidades = [];
-  try {
-    unidades = await pedir(1);
-  } catch (err) {
-    console.warn('getPrediosDireccion con detalle 1 falló; se usa detalle 0', err);
+  let unidades = await pedir(0);
+  if (!unidades.length) {
+    try {
+      unidades = await pedir(1);
+    } catch (err) {
+      console.warn('getPrediosDireccion con detalle 1 falló', err);
+    }
   }
-  if (!unidades.length) unidades = await pedir(0);
   // DEBUG: para ver en la consola qué campos trae cada unidad (ej. dónde viene el avalúo)
   if (unidades.length) console.log('Unidad de ejemplo (getPrediosDireccion):', unidades[0]);
   return unidades;
@@ -2823,10 +4463,165 @@ function mostrarResultados(lugares, conNumero) {
   });
 }
 
+// ---- Búsqueda por coordenadas ----
+// Reconoce coordenadas escritas en el buscador y va directo a ese punto (sin pasar por los
+// buscadores de direcciones). Formatos:
+//   decimales: "-33.4378, -70.6505", "-33.4378 -70.6505", "-33,4378 -70,6505" (coma decimal),
+//              "33.4378 S, 70.6505 O"
+//   grados, minutos y segundos: "33°26'16\"S 70°39'02\"O", "33 26 16 S 70 39 2 W"
+//   UTM (WGS84, hemisferio sur): "347125 6299890" o "E 347125 N 6299890" (huso 19 por
+//              omisión; otro huso con "huso 18", "18H", "18S", "zona 18")
+//   enlaces de Google Maps con "@-33.4378,-70.6505" o "?q=-33.4378,-70.6505"
+// En Chile la latitud y la longitud son negativas (sur y oeste): si vienen sin signo ni
+// letra se asumen así, y si vienen al revés (longitud primero) se dan vuelta.
+function utmANumeros(este, norte, huso) {
+  const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996;
+  const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+  const x = este - 500000, y = norte - 10000000; // hemisferio sur
+  const M = y / k0;
+  const mu = M / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256));
+  const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+  const p1 = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu) + (21 * e1 * e1 / 16 - 55 * e1 ** 4 / 32) * Math.sin(4 * mu)
+    + (151 * e1 ** 3 / 96) * Math.sin(6 * mu) + (1097 * e1 ** 4 / 512) * Math.sin(8 * mu);
+  const N1 = a / Math.sqrt(1 - e2 * Math.sin(p1) ** 2), T1 = Math.tan(p1) ** 2, C1 = ep2 * Math.cos(p1) ** 2;
+  const R1 = a * (1 - e2) / (1 - e2 * Math.sin(p1) ** 2) ** 1.5, D = x / (N1 * k0);
+  const lat = p1 - (N1 * Math.tan(p1) / R1) * (D * D / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * D ** 4 / 24
+    + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * D ** 6 / 720);
+  const lng = (D - (1 + 2 * T1 + C1) * D ** 3 / 6 + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * D ** 5 / 120) / Math.cos(p1);
+  return { lat: lat * 180 / Math.PI, lng: (huso - 1) * 6 - 180 + 3 + lng * 180 / Math.PI };
+}
+
+function leerCoordenadas(texto) {
+  let t = String(texto || '').trim();
+  if (!t) return null;
+  // Enlace de Google Maps
+  const enlace = t.match(/[@=](-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/);
+  if (enlace && /https?:|maps|goo\.gl/i.test(t)) return ordenarChile(parseFloat(enlace[1]), parseFloat(enlace[2]), true);
+  t = t.toUpperCase().replace(/[′’´`]/g, "'").replace(/[″”“]/g, '"').replace(/''/g, '"').replace(/\s+/g, ' ');
+
+  // UTM: dos números grandes (este de 6 cifras, norte de 7), con huso opcional
+  const husoM = t.match(/(?:HUSO|ZONA|ZONE)\s*(\d{2})|\b(1[789]|20)\s*[A-Z]?\b(?=.*\d{6})/);
+  const grandes = t.replace(/(?:HUSO|ZONA|ZONE)\s*\d{2}|\b(1[789]|20)\s*[A-Z]?\b(?=.*\d{6})/, ' ').match(/\d{6,7}(?:[.,]\d+)?/g);
+  if (grandes && grandes.length === 2 && !/[°]/.test(t)) {
+    const nums = grandes.map((n) => parseFloat(n.replace(',', '.')));
+    const este = nums.find((n) => n >= 100000 && n < 1000000);
+    const norte = nums.find((n) => n >= 1000000 && n < 10000000);
+    if (este && norte) {
+      const huso = husoM ? parseInt(husoM[1] || husoM[2], 10) : 19;
+      const p = utmANumeros(este, norte, huso);
+      if (p.lat < -15 && p.lat > -60) return { ...p, formato: 'UTM huso ' + huso + ' S' };
+    }
+  }
+
+  // Grados, minutos y segundos (o grados y minutos), con letra de hemisferio
+  const reDms = /(-?\d{1,3}(?:[.,]\d+)?)\s*[°º D]\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['M ]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*["S ]?\s*)?([NSEOW])?/g;
+  if (/[°º'"]/.test(t) || /\d\s+\d{1,2}\s+\d{1,2}(?:[.,]\d+)?\s*[NSEOW]/.test(t)) {
+    const partes = [...t.matchAll(/(-?\d{1,3}(?:[.,]\d+)?)[°º\s]+(\d{1,2}(?:[.,]\d+)?)?['\s]*(\d{1,2}(?:[.,]\d+)?)?["\s]*([NSEOW])?/g)]
+      .filter((m) => m[0].trim().length > 1);
+    if (partes.length >= 2) {
+      const val = (m) => {
+        const g = parseFloat(m[1].replace(',', '.')), mi = parseFloat((m[2] || '0').replace(',', '.')), s = parseFloat((m[3] || '0').replace(',', '.'));
+        let v = Math.abs(g) + mi / 60 + s / 3600;
+        if (g < 0 || m[4] === 'S' || m[4] === 'W' || m[4] === 'O') v = -v;
+        return { v, h: m[4] || '' };
+      };
+      const a = val(partes[0]), b = val(partes[1]);
+      const latPrimero = !(a.h === 'E' || a.h === 'W' || a.h === 'O' || b.h === 'N' || b.h === 'S');
+      return ordenarChile(latPrimero ? a.v : b.v, latPrimero ? b.v : a.v, !!(a.h || b.h));
+    }
+  }
+
+  // Decimales: dos números con decimales (punto, o coma si van separados por espacio o ";")
+  let m = t.match(/^\s*(-?\d{1,3}\.\d+)\s*([NSEOW])?\s*[,;\s]\s*(-?\d{1,3}\.\d+)\s*([NSEOW])?\s*$/) ||
+    t.match(/^\s*(-?\d{1,3},\d+)\s*([NSEOW])?\s*[;\s]\s*(-?\d{1,3},\d+)\s*([NSEOW])?\s*$/);
+  if (m) {
+    let a = parseFloat(m[1].replace(',', '.')), b = parseFloat(m[3].replace(',', '.'));
+    if (m[2] === 'S' || m[2] === 'W' || m[2] === 'O') a = -Math.abs(a);
+    if (m[4] === 'S' || m[4] === 'W' || m[4] === 'O') b = -Math.abs(b);
+    const lngPrimero = m[2] === 'E' || m[2] === 'W' || m[2] === 'O';
+    return ordenarChile(lngPrimero ? b : a, lngPrimero ? a : b, !!(m[2] || m[4]));
+  }
+  return null;
+}
+
+// Ajusta a Chile: sin signo se asume sur y oeste; si la "latitud" parece longitud, se dan vuelta
+function ordenarChile(lat, lng, conSigno) {
+  if (!isFinite(lat) || !isFinite(lng)) return null;
+  if (!conSigno) { lat = -Math.abs(lat); lng = -Math.abs(lng); }
+  if (Math.abs(lat) > 60 && Math.abs(lng) <= 60) [lat, lng] = [lng, lat];
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng, formato: 'coordenadas' };
+}
+
+// ---- Búsqueda por rol ----
+// "4801-90006 San Joaquín" (o solo "4801-90006": se usa la comuna del centro del mapa). El SII da la
+// ubicación del predio en la misma consulta que trae su avalúo (getPredioNacional).
+function leerRol(q) {
+  const m = q.match(/^\s*(?:rol\s*:?\s*)?(\d{1,5})\s*-\s*(\d{1,6})(?:\s*-\s*[0-9kK])?\s*(?:[,;]\s*)?(.*)$/i);
+  if (!m) return null;
+  return { manzana: m[1], predio: m[2], comuna: m[3].replace(/^(de|en|comuna( de)?)\s+/i, '').trim() };
+}
+
+function comunaPorNombre(texto) {
+  const k = normNombre(texto);
+  if (!k) return null;
+  const exacta = COMUNAS_SII.find(([, n]) => normNombre(n) === k || ALIAS_NOMBRE[normNombre(n)] === k);
+  if (exacta) return { codigo: exacta[0], nombre: exacta[1] };
+  const parecidas = COMUNAS_SII.filter(([, n]) => normNombre(n).startsWith(k) || normNombre(n).includes(k));
+  return parecidas.length === 1 ? { codigo: parecidas[0][0], nombre: parecidas[0][1] } : null;
+}
+
+async function buscarPorRol(rol) {
+  let comuna = null;
+  if (rol.comuna) {
+    comuna = comunaPorNombre(rol.comuna);
+    if (!comuna) { avisoBusqueda('No reconozco la comuna «' + rol.comuna + '». Escríbela completa, por ej.: 4801-90006 San Joaquín'); return; }
+  } else {
+    await cargarComunasGeo();
+    const c = map.getCenter();
+    const cand = comunasCandidatas(c.lat, c.lng);
+    if (!cand.length) { avisoBusqueda('Escribe también la comuna, por ej.: 4801-90006 San Joaquín'); return; }
+    comuna = { codigo: cand[0].codigo, nombre: nombreSiiPorCodigo[cand[0].codigo] || cand[0].nombre };
+  }
+  const rolTxt = Number(rol.manzana) + '-' + Number(rol.predio);
+  avisoBusqueda('Buscando el rol ' + rolTxt + ' de ' + comuna.nombre + ' en el SII…');
+  let d = null, error = null;
+  for (const codigo of (SUBCOMUNAS_SII[comuna.codigo] || [comuna.codigo])) {
+    try {
+      d = await obtenerPredioNacional(codigo, rol.manzana, rol.predio);
+      if (d && String(d.existePredio) !== '0' && d.ubicacionX) break;
+      d = null;
+    } catch (err) { error = err; d = null; }
+  }
+  if (!d) {
+    if (error && /429/.test(String(error.message))) avisoBusqueda('El SII está limitando las consultas por un rato. Intenta de nuevo más tarde.');
+    else if (error) avisoBusqueda('No se pudo consultar al SII (' + (error.message || error) + ').');
+    else avisoBusqueda('El SII no tiene el rol ' + rolTxt + ' en ' + comuna.nombre + (rol.comuna ? '.' : ' (la comuna del centro del mapa). Agrega la comuna, por ej.: ' + rolTxt + ' San Joaquín'));
+    return;
+  }
+  // El SII llama ubicacionX a la latitud y ubicacionY a la longitud
+  let lat = Number(d.ubicacionX), lng = Number(d.ubicacionY);
+  if (Math.abs(lat) > Math.abs(lng)) [lat, lng] = [lng, lat];
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !lng) {
+    avisoBusqueda('El SII tiene el rol ' + rolTxt + ' (' + (d.direccion || '').trim() + '), pero no informa su ubicación en el mapa.');
+    return;
+  }
+  irADireccion({ lat, lng, precision: 'exacta' });
+}
+
 buscadorForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const q = buscadorInput.value.trim();
   if (!q) return;
+  // Rol (manzana-predio, con o sin comuna)
+  const rol = leerRol(q);
+  if (rol) { await buscarPorRol(rol); return; }
+  // Coordenadas: directo a ese punto
+  const coords = leerCoordenadas(q);
+  if (coords) {
+    irADireccion({ lat: coords.lat, lng: coords.lng, precision: 'exacta' });
+    return;
+  }
   avisoBusqueda('Buscando…');
   const conNumero = traeNumero(q);
 
@@ -2913,7 +4708,6 @@ document.addEventListener('click', (e) => {
 // ---- Colorear predios según el catastro del SII ----
 // Polígonos: planos oficiales del SII (repositorio «lotes», agrupados por manzana // 100, con índices de extensión).
 // Datos: carpeta catastro del sitio (predios no agrícolas). Los roles agrícolas del plano (lista "_a") no tienen datos.
-const LOTES_BASE = 'https://fabianalvaradodavid-cpu.github.io/lotes/';
 const ZOOM_TEMATICO = 15;
 function anilloDeLote(a) {
   if (typeof a !== 'string') return a;
@@ -3006,13 +4800,13 @@ const ESQUEMAS_T = {
       ['D', 'Deporte y recreación', '#4d908e'], ['Z', 'Estacionamiento', '#adb5bd'], ['G', 'Hotel, motel', '#f8961e'],
       ['P', 'Administración pública', '#277da1'], ['W', 'Sitio eriazo', '#d8c99b'], ['otro', 'Otros destinos', '#b8a9c9']] },
   avaluo: porRangos([20e6, 50e6, 100e6, 200e6, 500e6, 1e9],
-    rampa(['#1b3a9e', '#2f7fc1', '#3fb5a8', '#9fd45a', '#ffe11a'], 7),
+    ['#0b1f66', '#2457c5', '#2fa4d8', '#3fc49a', '#9bd957', '#e8e030', '#ffb000'],
     ['Menos de $20 millones', '$20–50 millones', '$50–100 millones', '$100–200 millones', '$200–500 millones', '$500–1.000 millones', '$1.000 millones o más'],
     (c) => (c.avaluo > 0 ? c.avaluo : null)),
   venta_ano: porRangos([2000, 2005, 2010, 2015, 2020, 2023, 2025],
     rampa(['#3f007d', '#807dba', '#bcbddc', '#fdd49e', '#fc8d59', '#d7301f'], 8),
     ['Antes de 2000', '2000–2004', '2005–2009', '2010–2014', '2015–2019', '2020–2022', '2023–2024', '2025–2026'], (c) => c.ventaAno),
-  venta_ufm2: porRangos([5, 10, 20, 40, 60, 100], rampa(['#1b3a9e', '#2f7fc1', '#3fb5a8', '#9fd45a', '#ffe11a'], 7),
+  venta_ufm2: porRangos([5, 10, 20, 40, 60, 100], ['#0b1f66', '#2457c5', '#2fa4d8', '#3fc49a', '#9bd957', '#e8e030', '#ffb000'],
     ['Menos de 5 UF/m²', '5–9 UF/m²', '10–19 UF/m²', '20–39 UF/m²', '40–59 UF/m²', '60–99 UF/m²', '100 UF/m² o más'], (c) => c.ufm2),
   venta_n: { cat: (c) => (c.ventas10 === undefined || c.ventas10 === null ? null : String(Math.min(5, c.ventas10))),
     leyenda: [['0', 'Ninguna desde 2010', '#f2f0f7'], ['1', '1 venta', '#cbc9e2'], ['2', '2 ventas', '#9e9ac8'], ['3', '3 ventas', '#756bb1'],
