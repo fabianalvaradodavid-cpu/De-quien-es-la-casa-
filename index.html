@@ -3022,53 +3022,78 @@ const ESQUEMAS_T = {
 };
 
 function mediana(a) { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; }
-// Datos de un lote: catastro (en copropiedad, resumen de las unidades cuyo bien común es este predio) y ventas
+// Unidades oficiales de un bien común (planos SII), ya cargadas: lista, null si no es copropiedad, undefined si falta cargar
+const unidadesListo = {};
+function cargarUnidadesGrupo(cod, grupo) {
+  const k = String(parseInt(cod, 10)) + '/u' + grupo;
+  if (!(k in unidadesCache)) {
+    unidadesCache[k] = fetch('https://fabianalvaradodavid-cpu.github.io/lotes/' + k + '.json')
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+  return unidadesCache[k].then((d) => { unidadesListo[k] = d || {}; return d; });
+}
+function unidadesOficialesSync(cod, mz, pr) {
+  const u = unidadesListo[String(parseInt(cod, 10)) + '/u' + Math.floor(Number(mz) / 100)];
+  if (!u) return undefined;
+  return u[Number(mz) + '-' + Number(pr)] || null;
+}
+const DESTINOS_PRINCIPALES = new Set(['H', 'C', 'O']);   // departamentos y casas, locales comerciales, oficinas
+// Datos de un lote: catastro y ventas. En copropiedad se resumen sus unidades: las de la lista oficial del SII (aunque
+// estén inscritas en otra manzana) o, si no está, las del catastro de la misma manzana.
 function datosLote(cod, mz, pr) {
   const d = catastroListo[codigoCatastro(cod)];
-  let base = null, unidades = null;
-  if (d && d.m[mz]) {
+  const ofi = unidadesOficialesSync(cod, mz, pr);
+  let base = null, unidades = null;   // unidades: [[manzana, predio, filaCatastro | null, destino]]
+  if (d) {
     const campos = Array.isArray(d.campos) ? d.campos : [];
     const P = (n) => campos.indexOf(n);
     const iB = P('bienComun') >= 0 ? P('bienComun') : 6, iT = P('terreno'), iD = P('destino');
     const desde = (x) => ({ avaluo: x[0], material: x[1], calidad: x[2], ano: x[3], m2: x[4], terreno: iT >= 0 ? x[iT] : null, destino: iD >= 0 ? x[iD] : '' });
-    const r = d.m[mz][pr];
-    if (!d._uc) d._uc = {};
-    if (!d._uc[mz]) {
-      const u = {};
-      for (const [p, x] of Object.entries(d.m[mz])) if (x[iB]) (u[x[iB]] = u[x[iB]] || []).push([p, x]);
-      d._uc[mz] = u;
+    const fila = (m, p) => (d.m[String(m)] && d.m[String(m)][String(p)]) || null;
+    const r = fila(mz, pr);
+    if (ofi && ofi.length) unidades = ofi.map(([m, p, , des]) => [m, p, fila(m, p), des]);
+    else if (d.m[mz]) {
+      if (!d._uc) d._uc = {};
+      if (!d._uc[mz]) {
+        const u = {};
+        for (const [p, x] of Object.entries(d.m[mz])) if (x[iB]) (u[x[iB]] = u[x[iB]] || []).push([mz, p, x, iD >= 0 ? x[iD] : '']);
+        d._uc[mz] = u;
+      }
+      unidades = d._uc[mz][pr] || null;
     }
-    unidades = d._uc[mz][pr] || null;   // unidades cuyo bien común es este predio (para las ventas, aunque el bien común traiga datos)
     if (r && r[1]) base = desde(r);
-    else {
-      if (unidades && unidades.length) {
-        const peso = {}, suma = { avaluo: 0, m2: 0 };
-        const voto = (campo, v, w) => { if (!v) return; const k = campo + '|' + v; peso[k] = (peso[k] || 0) + w; };
-        for (const [, x] of unidades) {
-          const u = desde(x), w = Math.max(1, u.m2 || 0);
-          suma.avaluo += u.avaluo || 0; suma.m2 += u.m2 || 0;
-          voto('material', u.material, w); voto('ano', u.ano, w); voto('calidad', u.calidad, w); voto('destino', u.destino, w);
-        }
-        const mejor = (campo) => { let k = null, m = -1; for (const [c, w] of Object.entries(peso)) if (c.startsWith(campo + '|') && w > m) { m = w; k = c.slice(campo.length + 1); } return k; };
-        const terreno = r && iT >= 0 ? r[iT] : Math.max(0, ...unidades.map(([, x]) => (iT >= 0 ? x[iT] || 0 : 0)));
-        base = { avaluo: suma.avaluo, m2: suma.m2, material: mejor('material'), ano: +mejor('ano') || 0, calidad: +mejor('calidad') || 0,
-          destino: mejor('destino') || '', terreno, unidades: unidades.length };
-      } else if (r) base = desde(r);
-    }
-  }
-  // Ventas: en copropiedad, la última venta de cualquier unidad, la mediana de UF/m² y de ventas por unidad
+    else if (unidades && unidades.some((u) => u[2])) {
+      const peso = {}, suma = { avaluo: 0, m2: 0 };
+      const voto = (campo, v, w) => { if (!v) return; const k = campo + '|' + v; peso[k] = (peso[k] || 0) + w; };
+      for (const [, , x] of unidades) {
+        if (!x) continue;
+        const u = desde(x), w = Math.max(1, u.m2 || 0);
+        suma.avaluo += u.avaluo || 0; suma.m2 += u.m2 || 0;
+        voto('material', u.material, w); voto('ano', u.ano, w); voto('calidad', u.calidad, w); voto('destino', u.destino, w);
+      }
+      const mejor = (campo) => { let k = null, m = -1; for (const [c, w] of Object.entries(peso)) if (c.startsWith(campo + '|') && w > m) { m = w; k = c.slice(campo.length + 1); } return k; };
+      const terreno = r && iT >= 0 ? r[iT] : Math.max(0, ...unidades.map(([, , x]) => (x && iT >= 0 ? x[iT] || 0 : 0)));
+      base = { avaluo: suma.avaluo, m2: suma.m2, material: mejor('material'), ano: +mejor('ano') || 0, calidad: +mejor('calidad') || 0,
+        destino: mejor('destino') || '', terreno, unidades: unidades.length };
+    } else if (r) base = desde(r);
+  } else if (ofi && ofi.length) unidades = ofi.map(([m, p, , des]) => [m, p, null, des]);
+  // Ventas. En copropiedad: año de la venta más reciente de sus unidades, y medianas por unidad de UF/m² y de ventas
+  // desde 2010, contando solo departamentos o casas, locales y oficinas (sin bodegas ni estacionamientos).
   const vs = ventasSync(cod, mz, pr);
   if (vs !== undefined) {
     base = base || {};
     const enRango = (q) => (q && q >= 1 && q <= 500 ? q : null);
     if (unidades && unidades.length) {
+      const principales = unidades.filter((u) => DESTINOS_PRINCIPALES.has(u[3]));
+      const usar = principales.length ? principales : unidades;
       const anos = [], precios = [], cuentas = [];
-      for (const [p, x] of unidades) {
-        const rv = resumenVentas(ventasSync(cod, mz, p));
+      for (const [m, p, x] of usar) {
+        const rv = resumenVentas(ventasSync(cod, m, p));
         if (!rv) continue;
         if (rv.ano) anos.push(rv.ano);
         cuentas.push(rv.desde2010);
-        if (rv.uf && x[4] > 0 && enRango(rv.uf / x[4])) precios.push(rv.uf / x[4]);
+        const q = x && x[4] > 0 && rv.uf ? enRango(rv.uf / x[4]) : null;
+        if (q) precios.push(q);
       }
       base.ventaAno = anos.length ? Math.max(...anos) : null;
       base.ufm2 = mediana(precios);
@@ -3136,10 +3161,16 @@ async function agregarGrupoT(cod, g, caja) {
   const k = cod + '/' + g;
   if (gruposT.has(k)) return;
   gruposT.set(k, null);
-  const [d] = await Promise.all([
+  const [d, , , uni] = await Promise.all([
     fetch(LOTES_BASE + k + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    cargarCatastro(cod), cargarVentasGrupo(cod, g)]);
+    cargarCatastro(cod), cargarVentasGrupo(cod, g), cargarUnidadesGrupo(cod, g)]);
   if (!d) return;
+  // ventas de las unidades de copropiedad inscritas en manzanas de otros grupos
+  if (uni) {
+    const otros = new Set();
+    for (const lista of Object.values(uni)) for (const x of lista) { const gg = Math.floor(x[0] / 100); if (String(gg) !== String(g)) otros.add(gg); }
+    await Promise.all([...otros].map((gg) => cargarVentasGrupo(cod, gg)));
+  }
   const agricolas = new Set(d._a || []);
   const polys = [];
   for (const mz of Object.keys(d)) {
