@@ -322,6 +322,10 @@
   .tematico-leyenda .sin-dato i{ background:rgba(255,255,255,.3); border-style:dashed; }
   .tematico-leyenda .n{ margin-left:auto; color:#9a6f80; font-size:0.72rem; padding-left:0.4rem; }
   .nota-venta{ font-size:0.75rem; opacity:0.75; }
+  .filtros-activos{ display:flex; flex-direction:column; gap:3px; margin-bottom:0.35rem; }
+  .filtro-chip{ display:flex; align-items:center; gap:0.3rem; font-size:0.74rem; background:#fff; border:1px solid var(--clay); border-radius:3px; padding:2px 4px; }
+  .filtro-chip button{ margin-left:auto; border:none; background:none; cursor:pointer; font-size:0.8rem; padding:0 2px; color:inherit; }
+  .tematico-leyenda .mostrar-todas{ justify-content:center; font-size:0.74rem; text-decoration:underline; margin-top:2px; }
   .tematico-leyenda .nota{ font-size:0.72rem; color:#9a6f80; margin:0.3rem 0 0; }
   .opacity-row{
     display:flex;
@@ -3081,7 +3085,8 @@ const rendererT = L.canvas({ padding: 0.3 });
 const capaT = L.layerGroup();
 const gruposT = new Map();   // "cod/grupo" → { polys, caja } (null mientras se carga)
 const patronesT = {};
-let modoT = '', soloT = null, pedidoT = 0;
+let modoT = '', pedidoT = 0;
+let filtrosT = {};   // opción → categorías prendidas (Set)
 const indiceRaizT = fetch(LOTES_BASE + 'indice.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const indicesT = {};
 function indiceComunaT(cod) {
@@ -3102,6 +3107,15 @@ function colorDeCategoria(e, cat) {
   if (e.textura && LIENZOS_MAT[cat]) return patronT(cat);
   return f ? f[2] : '#cccccc';
 }
+// Filtros que se suman: dentro de una opción, las categorías prendidas se suman (una u otra); entre opciones distintas
+// se combinan (por ejemplo: material Hormigón o Albañilería, y además década 1960–1969).
+function pasaFiltrosT(c, excepto) {
+  for (const [m, set] of Object.entries(filtrosT)) {
+    if (!set.size || m === excepto || !ESQUEMAS_T[m]) continue;
+    if (!set.has(c ? ESQUEMAS_T[m].cat(c) : null)) return false;
+  }
+  return true;
+}
 function estiloLoteT(p) {
   const e = ESQUEMAS_T[modoT];
   if (!e) return;
@@ -3109,7 +3123,9 @@ function estiloLoteT(p) {
   const c = q.agricola ? null : datosLote(q.cod, q.mz, q.pr);
   const cat = c ? e.cat(c) : null;
   q.cat = cat;
-  const visible = soloT === null || soloT === cat;
+  q.otros = pasaFiltrosT(c, modoT);
+  const propio = filtrosT[modoT];
+  const visible = q.otros && (!propio || !propio.size || propio.has(cat));
   if (!visible) p.setStyle({ fillColor: '#ffffff', fillOpacity: 0.04, opacity: 0.12 });
   else if (cat === null) p.setStyle({ fillColor: '#ffffff', fillOpacity: 0.12, opacity: 0.35 });
   else p.setStyle({ fillColor: colorDeCategoria(e, cat), fillOpacity: 0.85, opacity: 0.6 });
@@ -3138,6 +3154,8 @@ async function agregarGrupoT(cod, g, caja) {
   polys.forEach((p) => { capaT.addLayer(p); estiloLoteT(p); });
 }
 function estadoT(t) { const e = document.getElementById('tematico-estado'); if (e) { e.textContent = t; e.style.display = t ? '' : 'none'; } }
+function nombreModoT(m) { const o = document.querySelector('#tematico-modo option[value="' + m + '"]'); return o ? o.textContent : m; }
+function etiquetaCatT(m, cat) { const f = ESQUEMAS_T[m] && ESQUEMAS_T[m].leyenda.find((l) => l[0] === cat); return f ? f[1] : 'Sin dato'; }
 function leyendaT() {
   const caja = document.getElementById('tematico-leyenda');
   const e = ESQUEMAS_T[modoT];
@@ -3145,19 +3163,34 @@ function leyendaT() {
   const vista = map.getBounds(), cuenta = {};
   let sinDato = 0;
   for (const gr of gruposT.values()) if (gr) for (const p of gr.polys) {
-    if (!vista.intersects(p.getBounds())) continue;
+    if (!p._dq.otros || !vista.intersects(p.getBounds())) continue;   // solo los que pasan los filtros de otras opciones
     if (p._dq.cat === null || p._dq.cat === undefined) sinDato++; else cuenta[p._dq.cat] = (cuenta[p._dq.cat] || 0) + 1;
   }
-  const filas = e.leyenda.filter(([cat]) => cuenta[cat]).map(([cat, t, col]) => {
+  const propio = filtrosT[modoT] || new Set();
+  const filas = e.leyenda.filter(([cat]) => cuenta[cat] || propio.has(cat)).map(([cat, t, col]) => {
     const fondo = e.textura && LIENZOS_MAT[cat] ? `background-image:url(${LIENZOS_MAT[cat].toDataURL()})` : `background:${col}`;
-    const clase = soloT === cat ? 'activo' : soloT !== null ? 'apagado' : '';
-    return `<button type="button" data-cat="${escapeHtml(cat)}" class="${clase}"><i style="${fondo}"></i>${escapeHtml(t)}<span class="n">${cuenta[cat].toLocaleString('es-CL')}</span></button>`;
+    const clase = propio.has(cat) ? 'activo' : propio.size ? 'apagado' : '';
+    return `<button type="button" data-cat="${escapeHtml(cat)}" class="${clase}" aria-pressed="${propio.has(cat)}"><i style="${fondo}"></i>${escapeHtml(t)}<span class="n">${(cuenta[cat] || 0).toLocaleString('es-CL')}</span></button>`;
   });
   if (sinDato) filas.push(`<div class="sin-dato"><i></i>Sin dato (agrícolas, sin catastro)<span class="n">${sinDato.toLocaleString('es-CL')}</span></div>`);
-  caja.innerHTML = filas.length ? filas.join('') + '<p class="nota">Toca una categoría para ver solo esos predios.</p>' : '';
+  // Filtros activos de otras opciones (se mantienen al cambiar de opción)
+  const otros = Object.entries(filtrosT).filter(([m, set]) => m !== modoT && set.size).map(([m, set]) =>
+    `<span class="filtro-chip">${escapeHtml(nombreModoT(m))}: ${escapeHtml([...set].map((c) => etiquetaCatT(m, c)).join(', '))}` +
+    `<button type="button" data-quitar="${escapeHtml(m)}" title="Quitar este filtro">✕</button></span>`);
+  caja.innerHTML = (otros.length ? '<div class="filtros-activos">' + otros.join('') + '</div>' : '') +
+    (filas.length ? filas.join('') : '') +
+    (propio.size ? '<button type="button" class="mostrar-todas" data-todas="1">Mostrar todas las categorías</button>' : '') +
+    (filas.length ? '<p class="nota">Toca categorías para prenderlas o apagarlas; se pueden sumar varias. Al cambiar de opción arriba, lo elegido se mantiene y se combina.</p>' : '');
   caja.querySelectorAll('button[data-cat]').forEach((b) => {
-    b.onclick = () => { soloT = soloT === b.dataset.cat ? null : b.dataset.cat; reestilizarT(); };
+    b.onclick = () => {
+      const set = filtrosT[modoT] = filtrosT[modoT] || new Set();
+      if (set.has(b.dataset.cat)) set.delete(b.dataset.cat); else set.add(b.dataset.cat);
+      reestilizarT();
+    };
   });
+  caja.querySelectorAll('button[data-quitar]').forEach((b) => { b.onclick = () => { delete filtrosT[b.dataset.quitar]; reestilizarT(); }; });
+  const todas = caja.querySelector('button[data-todas]');
+  if (todas) todas.onclick = () => { delete filtrosT[modoT]; reestilizarT(); };
 }
 function reestilizarT() {
   for (const gr of gruposT.values()) if (gr) gr.polys.forEach(estiloLoteT);
@@ -3194,7 +3227,8 @@ async function actualizarTematico() {
   leyendaT();
 }
 document.getElementById('tematico-modo').addEventListener('change', (ev) => {
-  modoT = ev.target.value; soloT = null;
+  modoT = ev.target.value;
+  if (!modoT) filtrosT = {};
   if (modoT) reestilizarT();
   actualizarTematico();
 });
