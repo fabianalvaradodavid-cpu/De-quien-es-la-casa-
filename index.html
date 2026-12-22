@@ -939,6 +939,7 @@
         <option value="calidad">Calidad de la construcción</option>
         <option value="venta_ano">Año de la última venta</option>
         <option value="venta_ufm2">Monto declarado en la última venta (UF/m² construido)</option>
+        <option value="venta_ufm2t">Monto declarado en la última venta (UF/m² de terreno)</option>
         <option value="venta_n">Cantidad de ventas desde 2010</option>
       </select>
       <div class="layer-loading" id="tematico-estado" style="display:none;"></div>
@@ -4819,6 +4820,8 @@ const ESQUEMAS_T = {
     ['Antes de 2000', '2000–2004', '2005–2009', '2010–2014', '2015–2019', '2020–2022', '2023–2024', '2025–2026'], (c) => c.ventaAno),
   venta_ufm2: porRangos([5, 10, 20, 40, 60, 100], ['#0b1f66', '#2457c5', '#2fa4d8', '#3fc49a', '#9bd957', '#e8e030', '#ffb000'],
     ['Menos de 5 UF/m²', '5–9 UF/m²', '10–19 UF/m²', '20–39 UF/m²', '40–59 UF/m²', '60–99 UF/m²', '100 UF/m² o más'], (c) => c.ufm2),
+  venta_ufm2t: porRangos([2, 5, 10, 20, 40, 80], ['#0b1f66', '#2457c5', '#2fa4d8', '#3fc49a', '#9bd957', '#e8e030', '#ffb000'],
+    ['Menos de 2 UF/m²', '2–4 UF/m²', '5–9 UF/m²', '10–19 UF/m²', '20–39 UF/m²', '40–79 UF/m²', '80 UF/m² o más'], (c) => c.ufm2t),
   venta_n: { cat: (c) => (c.ventas10 === undefined || c.ventas10 === null ? null : String(Math.min(5, c.ventas10))),
     leyenda: [['0', 'Ninguna desde 2010', '#f2f0f7'], ['1', '1 venta', '#cbc9e2'], ['2', '2 ventas', '#9e9ac8'], ['3', '3 ventas', '#756bb1'],
       ['4', '4 ventas', '#54278f'], ['5', '5 o más', '#2d004b']] },
@@ -4888,6 +4891,7 @@ function datosLote(cod, mz, pr) {
   if (vs !== undefined) {
     base = base || {};
     const enRango = (q) => (q && q >= 1 && q <= 500 ? q : null);
+    const enRangoT = (q) => (q && q >= 0.2 && q <= 3000 ? q : null);   // UF/m² de terreno: rango más amplio
     if (unidades && unidades.length) {
       const principales = unidades.filter((u) => DESTINOS_PRINCIPALES.has(u[3]));
       const usar = principales.length ? principales : unidades;
@@ -4903,11 +4907,15 @@ function datosLote(cod, mz, pr) {
       base.ventaAno = anos.length ? Math.max(...anos) : null;
       base.ufm2 = mediana(precios);
       base.ventas10 = cuentas.length ? Math.round(mediana(cuentas)) : 0;
+      // Terreno: el suelo es del bien común (las unidades no tienen terreno propio). Se estima el valor declarado del
+      // conjunto como la mediana de UF/m² construido por los m² construidos totales, dividido por el terreno.
+      base.ufm2t = base.ufm2 && base.m2 > 0 && base.terreno > 0 ? enRangoT(base.ufm2 * base.m2 / base.terreno) : null;
     } else {
       const rv = resumenVentas(vs);
       base.ventaAno = rv.ano;
       base.ventas10 = rv.desde2010;
       base.ufm2 = rv.uf && base.m2 > 0 ? enRango(rv.uf / base.m2) : null;
+      base.ufm2t = rv.uf && base.terreno > 0 ? enRangoT(rv.uf / base.terreno) : null;
     }
   }
   return base;
