@@ -2753,7 +2753,7 @@ async function resaltarPredio(data) {
 }
 
 // ---- Ventas (transferencias) del SII: Formulario 2890, publicado por comuna en el repositorio «lotes» ----
-// <comuna>/v<manzana // 100>.json = {"mz": {"pr": [[AAAAMMDD, pesos(, uf)], …]}}, de la más antigua a la más reciente.
+// <comuna>/v<manzana // 100>.json = {"mz": {"pr": [[AAAAMMDD de escritura, pesos(, uf)], …]}}, de la más antigua a la más reciente.
 const VENTAS_BASE = 'https://fabianalvaradodavid-cpu.github.io/lotes/';
 // UF del primer día de cada mes desde enero de 1990 (mindicador.cl), para pasar montos en pesos a UF
 const UF_DESDE = 1990, UF_MES = [5435,5544,5673,5726,5831,5946,6039,6162,6274,6394,6660,6929,7045,7088,7117,7131,7195,7314,7482,7632,7770,7874,7975,8171,8289,8382,8474,8462,8492,8590,8688,8759,8846,8962,9148,9297,9428,9469,9485,9518,9570,9685,9826,9902,9988,10167,10315,10543,10624,10642,10723,10778,10873,10945,11072,11154,11218,11326,11401,11466,11535,11579,11638,11701,11767,11838,11909,11990,12083,12249,12356,12447,12483,12514,12551,12608,12689,12807,12915,12981,13023,13071,13134,13218,13282,13335,13397,13495,13553,13594,13624,13652,13720,13781,13888,14042,14097,14111,14186,14203,14241,14299,14335,14374,14428,14475,14540,14644,14686,14744,14731,14730,14798,14866,14892,14907,14922,14948,14978,15030,15068,15109,15143,15219,15320,15406,15448,15479,15499,15537,15618,15711,15771,15795,15833,15812,15857,15937,16004,16033,16014,16099,16217,16258,16263,16226,16202,16198,16257,16327,16356,16348,16392,16457,16572,16716,16744,16690,16684,16788,16970,17012,16957,16939,16927,16947,16981,16965,16918,16868,16830,16821,16870,16938,17018,17091,17134,17193,17224,17266,17319,17281,17226,17198,17269,17412,17491,17557,17653,17719,17865,17976,17974,17924,17923,17915,17989,18098,18153,18243,18339,18403,18418,18377,18335,18339,18383,18372,18416,18518,18628,18782,18979,19186,19399,19496,19628,19741,19766,19825,19962,20064,20261,20551,20798,20995,21216,21417,21452,21255,21068,20957,20997,20988,20931,20961,20915,20832,20964,21018,20939,20866,20924,21001,21032,21116,21205,21228,21322,21339,21397,21435,21456,21478,21529,21580,21717,21812,21893,21949,21976,22014,22108,22217,22296,22413,22464,22536,22593,22622,22627,22577,22559,22593,22739,22886,22837,22808,22840,22870,22943,22882,22853,22954,23041,23093,23191,23237,23313,23440,23510,23611,23780,23936,24026,24063,24105,24170,24333,24562,24627,24554,24546,24626,24760,24910,24985,25091,25197,25353,25494,25602,25629,25629,25722,25815,25910,25996,26054,26145,26211,26224,26263,26315,26349,26317,26397,26474,26565,26633,26666,26594,26606,26659,26633,26736,26799,26826,26928,26967,27006,27081,27161,27203,27291,27359,27435,27536,27566,27545,27558,27566,27667,27765,27909,27953,27995,28050,28065,28230,28311,28339,28470,28601,28694,28717,28695,28667,28680,28709,28844,29037,29069,29127,29295,29397,29498,29617,29713,29759,29943,30092,30392,30776,30997,31221,31553,31731,32197,32694,33100,33427,33852,34272,34610,34818,35122,35291,35520,35574,35852,36036,36091,36047,36135,36199,36396,36569,36798,36727,36865,37101,37267,37445,37576,37578,37763,37914,37973,38261,38419,38382,38663,38899,39082,39192,39270,39174,39394,39486,39603,39644,39732,39704,39796,39842,40134,40628,40823,40845,40875,41065,41253,41447];
@@ -2763,8 +2763,8 @@ function claveVentas(cod, grupo) { return String(parseInt(cod, 10)) + '/v' + gru
 function cargarVentasGrupo(cod, grupo) {
   const k = claveVentas(cod, grupo);
   if (!(k in ventasCache)) {
-    ventasCache[k] = fetch(VENTAS_BASE + k + '.json').then((r) => (r.ok ? r.json() : {})).catch(() => null)
-      .then((d) => { if (d) ventasListo[k] = d; return d; });
+    ventasCache[k] = Promise.all([fetch(VENTAS_BASE + k + '.json').then((r) => (r.ok ? r.json() : {})).catch(() => null), ufDiariaLista])
+      .then(([d]) => { if (d) ventasListo[k] = d; return d; });
   }
   return ventasCache[k];
 }
@@ -2778,12 +2778,23 @@ async function ventasDe(cod, mz, pr) {
   await cargarVentasGrupo(cod, Math.floor(Number(mz) / 100));
   return ventasSync(cod, mz, pr) || [];
 }
+// UF del día exacto (uf_diaria.json en el repositorio «lotes»); mientras no carga, o si falta el día, la del mes
+let UF_DIA = null;
+const UF_DIA_DESDE = Date.UTC(1990, 0, 1);
+const ufDiariaLista = fetch(VENTAS_BASE + 'uf_diaria.json').then((r) => (r.ok ? r.json() : null))
+  .then((d) => { if (d && Array.isArray(d.v)) UF_DIA = d.v; }).catch(() => {});
+function ufDelDia(f) {
+  const a = Math.floor(f / 10000), m = Math.floor(f / 100) % 100, d = f % 100;
+  if (UF_DIA) {
+    const i = Math.round((Date.UTC(a, m - 1, d) - UF_DIA_DESDE) / 86400000);
+    if (i >= 0 && i < UF_DIA.length && UF_DIA[i]) return UF_DIA[i];
+  }
+  return UF_MES[Math.max(0, Math.min(UF_MES.length - 1, (a - UF_DESDE) * 12 + m - 1))];
+}
 function ufDeVenta(v) {
   if (v[2]) return v[2];
   if (!v[1]) return null;
-  const a = Math.floor(v[0] / 10000), m = Math.floor(v[0] / 100) % 100;
-  const i = Math.max(0, Math.min(UF_MES.length - 1, (a - UF_DESDE) * 12 + m - 1));
-  return v[1] / UF_MES[i];
+  return v[1] / ufDelDia(v[0]);
 }
 function fechaVenta(v) { const s = String(v[0]); return s.slice(6, 8) + '-' + s.slice(4, 6) + '-' + s.slice(0, 4); }
 function textoUF(u) { return u.toLocaleString('es-CL', { maximumFractionDigits: u < 100 ? 1 : 0 }) + ' UF'; }
@@ -2856,7 +2867,7 @@ function showResult(data) {
       row.className = 'fila-venta';
       row.innerHTML = `<dt>Últimas ventas</dt><dd>${ult.map((v) => escapeHtml(textoVenta(v))).join('<br>')}` +
         (lista.length > 5 ? `<br><span class="nota-venta">${lista.length} transferencias inscritas desde ${String(lista[0][0]).slice(0, 4)}</span>` : '') +
-        `<br><span class="nota-venta">Monto declarado en la escritura (SII, formulario 2890)</span></dd>`;
+        `<br><span class="nota-venta">Fecha y monto de la escritura; UF del día de la escritura (SII, formulario 2890)</span></dd>`;
       det.appendChild(row);
     });
   }
