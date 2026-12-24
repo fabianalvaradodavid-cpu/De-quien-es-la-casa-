@@ -654,8 +654,20 @@
     font:inherit; font-size:0.68rem; font-weight:600; color:#1f2a33; text-align:center; line-height:1.1; }
   .plano-u:hover, .plano-u:focus-visible{ outline:2px solid var(--clay); outline-offset:1px; }
   .plano-u.elegida{ outline:2px solid #a3402b; outline-offset:1px; }
-  .plano-u .u-av{ display:block; font-size:0.58rem; font-weight:500; color:#2f3c45; margin-top:1px; white-space:nowrap; }
+  .plano-u .u-av, .plano-u .u-extra{ display:block; font-size:0.58rem; font-weight:500; color:#2f3c45; margin-top:1px; white-space:nowrap; }
   .plano-u .u-av.pend{ color:#8a959d; }
+  /* Colorear las unidades del plano con las mismas opciones del mapa */
+  .plano-colorear{ display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; margin-bottom:0.5rem; font-size:0.75rem; color:#5a6873; }
+  .plano-colorear select{ font:inherit; font-size:0.75rem; padding:0.2rem 0.3rem; max-width:100%; }
+  .plano.con-dato .plano-u .u-av{ display:none !important; }
+  .plano:not(.con-dato) .plano-u .u-extra{ display:none !important; }
+  .plano.coloreado .plano-u .u-m2, .plano.coloreado .plano-u .u-av, .plano.coloreado .plano-u .u-extra, .plano.coloreado .plano-u .u-num{
+    text-shadow:0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
+  .plano-u.apagada{ opacity:0.2; }
+  .plano-leyenda button{ font:inherit; font-size:inherit; color:inherit; display:inline-flex; align-items:center; gap:0.3rem; background:none;
+    border:1px solid transparent; border-radius:3px; padding:0.05rem 0.25rem; cursor:pointer; }
+  .plano-leyenda button.activo{ border-color:#5a6873; background:#eef2f5; }
+  .plano-leyenda button.apagado{ opacity:0.45; }
   /* Cada unidad es UN cuadrado de área proporcional a sus m² construidos (misma escala en todo el
      plano): número al medio, m² arriba y avalúo abajo. Si el cuadrado es chico, los m² y el avalúo
      salen por fuera (arriba y abajo) y el número sobresale con halo blanco. */
@@ -663,13 +675,13 @@
   .plano-unidades.con-chicos{ padding:13px 3px; row-gap:24px; }
   .plano-u.cuadro{ position:relative; min-width:0; padding:2px 1px; box-sizing:border-box; display:flex; flex-direction:column;
     align-items:center; justify-content:space-between; overflow:visible; transition:width .2s, height .2s; }
-  .plano-u.cuadro .u-m2, .plano-u.cuadro .u-av{ font-size:0.55rem; font-weight:500; color:#2f3c45; white-space:nowrap; line-height:1.05; margin:0; min-height:0.55rem; }
+  .plano-u.cuadro .u-m2, .plano-u.cuadro .u-av, .plano-u.cuadro .u-extra{ font-size:0.55rem; font-weight:500; color:#2f3c45; white-space:nowrap; line-height:1.05; margin:0; min-height:0.55rem; }
   .plano-u.cuadro .u-num{ flex:1; display:flex; align-items:center; justify-content:center; white-space:nowrap; line-height:1; }
   .plano-u.cuadro.sin-m2{ border-style:dashed; }
   .plano-u.cuadro.chico{ padding:0; justify-content:center; }
-  .plano-u.cuadro.chico .u-m2, .plano-u.cuadro.chico .u-av{ position:absolute; left:50%; transform:translateX(-50%); }
+  .plano-u.cuadro.chico .u-m2, .plano-u.cuadro.chico .u-av, .plano-u.cuadro.chico .u-extra{ position:absolute; left:50%; transform:translateX(-50%); }
   .plano-u.cuadro.chico .u-m2{ bottom:100%; margin-bottom:1px; }
-  .plano-u.cuadro.chico .u-av{ top:100%; margin-top:1px; }
+  .plano-u.cuadro.chico .u-av, .plano-u.cuadro.chico .u-extra{ top:100%; margin-top:1px; }
   .plano-u.cuadro.chico .u-num{ position:absolute; inset:0; font-size:0.6rem; text-shadow:0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; z-index:1; }
   .plano-av-btn{ font:inherit; font-size:0.62rem; font-weight:600; padding:0.2rem 0.4rem; border-radius:2px; cursor:pointer;
     background:#fff; color:var(--moss-dark); border:1px solid var(--moss); align-self:center; }
@@ -3486,7 +3498,7 @@ function construirPlanoEdificio(unidades, alElegir, comunaCodigo) {
         // para que esos textos no se monten sobre los cuadrados vecinos
         if (chico) {
           // (estimado por largo del texto: el plano puede estar oculto y no se puede medir)
-          const ancho = Math.max(...[...b.querySelectorAll('.u-m2, .u-av')].map((e) => e.textContent.length * 5));
+          const ancho = Math.max(...[...b.querySelectorAll('.u-m2, .u-av, .u-extra')].map((e) => e.textContent.length * 5));
           const m = Math.max(0, (ancho - lado) / 2 + 1);
           if (m) b.style.margin = '0 ' + m.toFixed(1) + 'px';
         }
@@ -3502,6 +3514,7 @@ function construirPlanoEdificio(unidades, alElegir, comunaCodigo) {
     sp.classList.remove('pend');
     sp.textContent = v > 0 ? avaluoCorto(v) : 's/a';
     x.btn.title = x.btn.title.replace(/ · Avalúo.*$/, '') + ' · Avalúo ' + (v > 0 ? formatCLP(v) : 'no informado');
+    if (modoU === 'avaluo') repintarLuego();   // el color de la unidad depende de su avalúo
   };
   const mostrarEstado = (texto, conDetener) => {
     estadoAv.hidden = false;
@@ -3620,6 +3633,94 @@ function construirPlanoEdificio(unidades, alElegir, comunaCodigo) {
   cont.appendChild(leyenda);
   cont.appendChild(estadoAv);
 
+  // ---- Colorear las unidades: por tipo (como siempre) o, unidad por unidad, con las opciones de "Colorear predios" del
+  // mapa (catastro del SII y ventas del formulario 2890). Parte con la opción que esté elegida en el mapa. ----
+  const MODOS_UNIDAD = ['material', 'decada', 'm2', 'destino', 'avaluo', 'calidad', 'venta_ano', 'venta_ufm2', 'venta_n'];
+  const leyendaTipos = leyenda.innerHTML;
+  let modoU = MODOS_UNIDAD.includes(modoT) ? modoT : (modoT === 'venta_ufm2t' ? 'venta_ufm2' : '');
+  const elegidasU = new Set();   // categorías prendidas en la leyenda del plano (las demás unidades se atenúan)
+  const barraU = document.createElement('label');
+  barraU.className = 'plano-colorear';
+  barraU.textContent = 'Colorear unidades por:';
+  const selU = document.createElement('select');
+  selU.innerHTML = '<option value="">Tipo de unidad</option>'
+    + MODOS_UNIDAD.map((m) => `<option value="${m}">${escapeHtml(nombreModoT(m).replace(' (UF/m² construido)', ' (UF/m²)'))}</option>`).join('');
+  selU.value = modoU;
+  selU.onchange = () => { modoU = selU.value; elegidasU.clear(); pintarPlano(); };
+  barraU.appendChild(selU);
+  cont.insertBefore(barraU, leyenda);
+  const notaU = document.createElement('p');
+  notaU.className = 'plano-av-estado';
+  notaU.hidden = true;
+  notaU.textContent = 'Ventas de cada unidad: la última venta de 50 UF o más (formulario 2890 del SII); UF/m² = monto de la escritura '
+    + 'en UF del día dividido por los m² construidos de la unidad. Bodegas y estacionamientos se colorean igual, con sus propios m².';
+  cont.insertBefore(notaU, estadoAv);
+  const rolDeU = (x) => String(x.u.rol || `${x.u.manzana}-${x.u.predio}`);
+  const codigoU = comunaCodigo || (items[0] && items[0].u.comuna);
+  const fondosMatU = {};
+  function fondoCategoriaU(e, cat) {
+    if (e.textura && LIENZOS_MAT[cat]) {
+      if (!fondosMatU[cat]) fondosMatU[cat] = `url(${LIENZOS_MAT[cat].toDataURL()}) 0 0 / 32px 32px`;
+      return fondosMatU[cat];
+    }
+    const f = e.leyenda.find((l) => l[0] === cat);
+    return f ? f[2] : '#cccccc';
+  }
+  function datosUnidad(x) {
+    const rol = rolDeU(x);
+    const c = datoCatastro(codigoU, rol);
+    const { manzana: mz, propiedad: pr } = splitRol(rol);
+    const rv = resumenVentas(ventasSync(codigoU, mz, pr));   // null mientras no cargan las ventas
+    const m2 = c ? c.m2 || 0 : null;
+    const q = rv && rv.uf && m2 > 0 ? rv.uf / m2 : null;
+    return { avaluo: x.avaluo > 0 ? x.avaluo : (c && c.avaluo) || 0, material: c && c.material, calidad: c && c.calidad, ano: c && c.ano, m2,
+      destino: x.u.destinoCod || (c && c.destinoCod) || '', ventaAno: rv ? rv.ano : null, ventas10: rv ? rv.desde2010 : null,
+      ufm2: q && q >= 1 && q <= 500 ? q : null };
+  }
+  // Texto bajo el número de la unidad (en lugar del avalúo) para las opciones cuyo dato no está ya en el cuadrado
+  function textoDatoU(m, d) {
+    if (m === 'decada') return d.ano ? String(d.ano) : '';
+    if (m === 'calidad') return d.calidad ? 'cal. ' + d.calidad : '';
+    if (m === 'venta_ano') return d.ventaAno ? String(d.ventaAno) : (d.ventas10 === null || d.ventas10 === undefined ? '' : 's/venta');
+    if (m === 'venta_ufm2') return d.ufm2 ? Math.round(d.ufm2).toLocaleString('es-CL') + ' UF/m²' : '';
+    if (m === 'venta_n') return d.ventas10 === null || d.ventas10 === undefined ? '' : d.ventas10 + (d.ventas10 === 1 ? ' venta' : ' ventas');
+    return null;   // m², avalúo, material y destino: quedan los m² y el avalúo
+  }
+  function pintarPlano() {
+    const e = ESQUEMAS_T[modoU];
+    cont.classList.toggle('coloreado', !!e);
+    cont.classList.toggle('con-dato', !!e && textoDatoU(modoU, {}) !== null);
+    notaU.hidden = !/^venta/.test(modoU);
+    const cuenta = {};
+    let sinDato = 0;
+    items.forEach((x) => {
+      const b = x.btn;
+      if (!b) return;
+      const ex = b.querySelector('.u-extra');
+      if (!e) { b.style.background = ''; b.classList.remove('apagada'); if (ex) ex.textContent = ''; return; }
+      const d = datosUnidad(x);
+      const cat = e.cat(d);
+      const k = cat === null ? 'sin' : cat;
+      if (cat === null) sinDato++; else cuenta[cat] = (cuenta[cat] || 0) + 1;
+      b.style.background = cat === null ? '#ffffff' : fondoCategoriaU(e, cat);
+      b.classList.toggle('apagada', elegidasU.size > 0 && !elegidasU.has(k));
+      if (ex) ex.textContent = textoDatoU(modoU, d) || '';
+    });
+    if (!e) leyenda.innerHTML = leyendaTipos;
+    else {
+      const chip = (cat, texto, fondo, n) => `<button type="button" data-cat="${escapeHtml(cat)}" class="${elegidasU.has(cat) ? 'activo' : elegidasU.size ? 'apagado' : ''}"`
+        + ` aria-pressed="${elegidasU.has(cat)}"><i style="background:${fondo}"></i>${escapeHtml(texto)}: ${n.toLocaleString('es-CL')}</button>`;
+      leyenda.innerHTML = e.leyenda.filter(([cat]) => cuenta[cat]).map(([cat, t]) => chip(cat, t, fondoCategoriaU(e, cat), cuenta[cat])).join('')
+        + (sinDato ? chip('sin', 'Sin dato', '#ffffff', sinDato) : '');
+      leyenda.querySelectorAll('button[data-cat]').forEach((bt) => {
+        bt.onclick = () => { const k = bt.dataset.cat; if (elegidasU.has(k)) elegidasU.delete(k); else elegidasU.add(k); pintarPlano(); };
+      });
+    }
+    redibujarCuadros();
+  }
+  let repintarU = null;
+  const repintarLuego = () => { if (!modoU || repintarU) return; repintarU = setTimeout(() => { repintarU = null; pintarPlano(); }, 300); };
+
   const boton = (x) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -3634,7 +3735,9 @@ function construirPlanoEdificio(unidades, alElegir, comunaCodigo) {
     num.textContent = x.numero || (x.tipo === 'depto' && ult.length <= 5 && !/^\d+$/.test(ult) ? ult : '') || (x.tipo === 'depto' ? (x.numCalle || '•') : '•');
     const av = document.createElement('span');
     av.className = 'u-av';
-    b.append(m2, num, av);
+    const extra = document.createElement('span');   // dato de la opción de color elegida (año, UF/m², ventas…)
+    extra.className = 'u-extra';
+    b.append(m2, num, av, extra);
     x.btn = b;
     const rol = x.u.rol || `${x.u.manzana}-${x.u.predio}`;
     b.title = `${rol} · ${x.u.direccion || ''}`;
@@ -3752,6 +3855,10 @@ function construirPlanoEdificio(unidades, alElegir, comunaCodigo) {
   cont.appendChild(notaCuadros);
   cont.appendChild(nota);
   redibujarCuadros(); // cuadrados de m²: no dependen de consultas al SII
+  // Colores de las unidades: ya, con lo que haya cargado, y de nuevo cuando lleguen el catastro y las ventas de sus manzanas
+  pintarPlano();
+  const gruposVentasU = [...new Set(items.map((x) => Math.floor(Number(splitRol(rolDeU(x)).manzana) / 100)).filter((g) => g >= 0))];
+  Promise.all([cargarCatastro(codigoU), ...gruposVentasU.map((g) => cargarVentasGrupo(codigoU, g))]).then(() => pintarPlano());
   // Cuando "Ver" de la lista consigue un avalúo, también se escribe en el plano
   const ponerAvaluoRol = (rol, v) => {
     const x = items.find((it) => String(it.u.rol || `${it.u.manzana}-${it.u.predio}`) === String(rol));
@@ -3787,7 +3894,7 @@ async function unidadesOficiales(comunaCodigo, manzana, predio) {
   const lista = d && d[mz + '-' + pr];
   if (!lista || !lista.length) return null;
   return lista.map(([m, p, dir, des, av]) => ({ rol: m + '-' + p, manzana: m, predio: p, direccion: dir,
-    destinoDescripcion: DESTINO_UNIDAD[des] || des, valorTotal: av }));
+    destinoDescripcion: DESTINO_UNIDAD[des] || des, destinoCod: des, valorTotal: av }));
 }
 
 async function abrirModalUnidades(comunaCodigo, nombreComuna, direccionClic, manzana, predioBienComun) {
@@ -4869,20 +4976,24 @@ function datosLote(cod, mz, pr) {
       }
       unidades = d._uc[mz][pr] || null;
     }
-    if (r && r[1]) base = desde(r);
-    else if (unidades && unidades.some((u) => u[2])) {
+    // Copropiedad: superficie y avalúo del conjunto = bien común (áreas comunes, si tiene fila propia en el catastro) más
+    // todas sus unidades. Material, año y calidad: los del bien común si los trae; si no, los de más m² entre las unidades.
+    const filasU = unidades ? unidades.filter(([m, p, x]) => x && !(String(m) === String(mz) && String(p) === String(pr))) : [];
+    if (filasU.length) {
       const peso = {}, suma = { avaluo: 0, m2: 0 };
       const voto = (campo, v, w) => { if (!v) return; const k = campo + '|' + v; peso[k] = (peso[k] || 0) + w; };
-      for (const [, , x] of unidades) {
-        if (!x) continue;
+      for (const [, , x] of filasU) {
         const u = desde(x), w = Math.max(1, u.m2 || 0);
         suma.avaluo += u.avaluo || 0; suma.m2 += u.m2 || 0;
         voto('material', u.material, w); voto('ano', u.ano, w); voto('calidad', u.calidad, w); voto('destino', u.destino, w);
       }
       const mejor = (campo) => { let k = null, m = -1; for (const [c, w] of Object.entries(peso)) if (c.startsWith(campo + '|') && w > m) { m = w; k = c.slice(campo.length + 1); } return k; };
       const terreno = r && iT >= 0 ? r[iT] : Math.max(0, ...unidades.map(([, , x]) => (x && iT >= 0 ? x[iT] || 0 : 0)));
-      base = { avaluo: suma.avaluo, m2: suma.m2, material: mejor('material'), ano: +mejor('ano') || 0, calidad: +mejor('calidad') || 0,
-        destino: mejor('destino') || '', terreno, unidades: unidades.length };
+      const bc = r ? desde(r) : null, conFicha = !!(bc && bc.material);
+      base = { avaluo: suma.avaluo + ((bc && bc.avaluo) || 0), m2: suma.m2 + ((bc && bc.m2) || 0),
+        material: conFicha ? bc.material : mejor('material'), ano: (conFicha && bc.ano) || +mejor('ano') || 0,
+        calidad: (conFicha && bc.calidad) || +mejor('calidad') || 0, destino: mejor('destino') || (bc && bc.destino) || '', terreno,
+        unidades: unidades.length };
     } else if (r) base = desde(r);
   } else if (ofi && ofi.length) unidades = ofi.map(([m, p, , des]) => [m, p, null, des]);
   // Ventas. En copropiedad: año de la venta más reciente de sus unidades, y medianas por unidad de UF/m² y de ventas
